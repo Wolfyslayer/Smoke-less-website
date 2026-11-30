@@ -58,6 +58,27 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
     else refresh()
     setBusy(false)
   }
+  async function downloadBeta() {
+    if (!user || access.mode !== 'beta' || access.application?.status !== 'approved' || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const { data, error: downloadError } = await supabase.functions.invoke<{url: string}>('beta-download', {
+        body: {},
+      })
+      if (downloadError || !data?.url) throw Error('Beta download unavailable')
+      const target = new URL(data.url)
+      if (target.origin !== 'https://twbwxvtazortlxzxdvtt.supabase.co' ||
+          !target.pathname.startsWith('/storage/v1/object/sign/smoke-less-beta/')) {
+        throw Error('Unexpected download URL')
+      }
+      window.location.assign(target.href)
+    } catch {
+      setError(tr('Ingen beta-APK är tillgänglig för ditt konto just nu.','No beta APK is available for your account right now.'))
+    } finally {
+      setBusy(false)
+    }
+  }
   async function review(id:string,status:BetaStatus) {
     if(!user||!access.admin||busy||!statuses.includes(status))return
     setBusy(true);setError('')
@@ -112,8 +133,7 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
             <button disabled={busy||a.status==='revoked'} onClick={()=>void review(a.user_id,'revoked')}>{tr('Återkalla','Revoke')}</button>
           </div></div>)}
           <h3>{tr('APK-kandidater','APK candidates')} ({artifacts.length})</h3>
-          <p className="wolf-beta-note">{tr('Privat uppladdning och godkänd nedladdning är ännu inte aktiverade.','Private upload and authorised downloads are not enabled yet.')}</p>
-          {artifacts.map(a=><p key={a.id}>{a.version} · #{a.version_code} · {a.status}</p>)}
+          {artifacts.map(a=><p key={a.id}>{a.version} · #{a.version_code} · {a.status}{a.id===settings.active_artifact_id?tr(' · Aktiv',' · Active'):''}</p>)}
          </>:<p role="status">{tr('Administrationsdata kan inte hämtas.','Administration data unavailable.')}</p>}
        </section>):
        <section className="wolf-beta-panel">
@@ -122,11 +142,13 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
          {access.application?<p role="status">{tr('Status','Status')}: <strong>{statusLabels[access.application.status]}</strong></p>:
           access.mode==='beta'?<button className="wolf-beta-button" type="button" onClick={()=>void apply()} disabled={busy}>{busy?tr('Skickar…','Submitting…'):tr('Ansök om betatestning','Apply for beta testing')}</button>:
           <p>{tr('Det går inte att skicka en ansökan just nu.','Applications are currently unavailable.')}</p>}
-         {access.application?.status==='approved'&&<p className="wolf-beta-note">{tr('Du har godkänd betaåtkomst. En säker APK-nedladdning öppnas först efter separat verifiering.','Your beta access is approved. Secure APK downloads will only open after separate verification.')}</p>}
+         {access.mode==='beta'&&access.application?.status==='approved'&&
+          <button className="wolf-beta-button" type="button" onClick={()=>void downloadBeta()} disabled={busy}>
+            {busy?tr('Förbereder nedladdning…','Preparing download…'):tr('Ladda ner Android-beta','Download Android beta')}
+          </button>}
          <a className="wolf-beta-inline" href="/smoke-less/account/">{tr('Se betastatus på mitt konto →','View beta status on my account →')}</a>
        </section>}
       {error&&<p className="wolf-beta-error" role="alert">{error}</p>}
-      <p className="wolf-beta-note">{tr('Ingen privat eller offentlig APK-nedladdning aktiveras av denna sida.','This page does not enable private or public APK downloads.')}</p>
     </main>
   </div>
 }

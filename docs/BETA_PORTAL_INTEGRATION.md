@@ -44,3 +44,42 @@ on conflict (user_id) do nothing;
 - Testa att `/admin/` leder vidare till `/smoke-less/admin/`, att icke-admin ser åtkomst nekad, och att inloggning från `/vape-calculator/#/recipes` återgår till recepten.
 - Publicering och nedladdning av APK:er är **inte aktiverade**. De kräver senare säker Edge Function, signerad artefakt och fristående releasegrind. Den gamla publik-URL-baserade Preview-funktionen är ännu inte en betaskyddad nedladdning.
 - GitHub CI verifierar kod och statiska kontrakt, **inte** live-Supabase-migreringarna eller verklig RLS-isolering.
+
+## Privat APK-distribution
+
+1. Applicera `supabase/migrations/202611300001_private_beta_apk.sql` efter de två
+   beta-migreringarna i projektet `twbwxvtazortlxzxdvtt`. Verifiera att
+   `smoke-less-beta` visas som privat och att projektets Storage-gräns rymmer
+   kandidatens APK. Bucketen använder projektets filstorleksgräns.
+2. Publicera Edge Function från webb-repots rot:
+
+   ```sh
+   supabase functions deploy beta-download --project-ref twbwxvtazortlxzxdvtt --no-verify-jwt
+   ```
+
+   Funktionen verifierar access-token via Supabase Auth vid varje anrop och
+   kontrollerar portalläge, godkänt konto och aktiv APK i databasen. Den använder
+   Supabase Edge-miljöns inbyggda `SUPABASE_URL` och `SUPABASE_SERVICE_ROLE_KEY`.
+3. I app-repots GitHub-miljö `preview`, lägg den serverbaserade Supabase-nyckeln
+   (`sb_secret_…`, under Project Settings → API Keys) i `SUPABASE_BETA_KEY`.
+   Lägg nyckeln enbart som Actions Secret. Använd befintliga `EXPO_TOKEN` och
+   `PREVIEW_GOOGLE_SERVICES_JSON_BASE64` som secrets och
+   `PREVIEW_CERTIFICATE_SHA256` som variabel eller secret med Preview-certifikatets
+   SHA-256. Expo Preview-projektet måste ha befintlig signering och rätt
+   Firebase-konfiguration. Kontrollera att Expos interna bygglänkar kräver
+   autentisering och håll artefaktlänkar utanför publika loggar och sidor.
+4. När workflowet finns på app-repots `main`, kör **Build private Smoke Less
+   beta** från `main`, fyll i release notes och välj `confirm`. Lämna
+   `build_id` tomt för att bygga senaste #184-commit, eller återanvänd en färdig
+   EAS-build från samma commit. Om en emulator eller testare redan har ett högre
+   `versionCode`, synka EAS Preview-räknaren upp till det numret först.
+   Det manuella workflowet laddar upp, läser tillbaka och verifierar filen innan
+   versionen blir aktiv. Portalläget ändras via adminpanelen.
+5. Håll portalen stängd under konfigureringen. Välj sedan **Betatestning** och
+   prova med separata testkonton: utloggad, väntande, godkänd och återkallad.
+   Godkänd testare ska kunna installera APK:n och uppgradera med data kvar.
+   Övriga ska nekas nya länkar. Redan utfärdade länkar kan fungera i högst
+   två minuter. Testa också att stängt portalläge nekar nya länkar.
+
+Det publika webbmanifestet används för GitHub Releases-flödet. Den privata
+betan använder Storage och delar ut tidsbegränsade länkar via portalen.
