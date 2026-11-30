@@ -1,5 +1,8 @@
 import { SiteNavigation } from './SiteNavigation'
 import { useSiteLocale } from './SiteLocale'
+import { useSiteAuth } from './auth/SiteAuthProvider'
+import { BetaDownloadButton } from './beta/BetaDownloadButton'
+import { useBetaAccess } from './beta/useBetaAccess'
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
@@ -29,7 +32,27 @@ function ProgressPreview(){const {tr}=useSiteLocale();
 const features=[{icon:'◎',title:'Din egen plan',description:'Välj en takt som passar dig och följ dina mål över tid.'},{icon:'◷',title:'Se dina framsteg',description:'Följ registreringar, statistik och utveckling i en tydlig översikt.'},{icon:'♡',title:'Stöd när det behövs',description:'Andningsövningar och SOS-stöd när röksuget kommer.'},{icon:'↗',title:'Synk mellan enheter',description:'Med konto kan du synkronisera dina framsteg mellan enheter.'}]
 const featuresEn=[{icon:'◎',title:'Your own plan',description:'Choose your pace and track your goals over time.'},{icon:'◷',title:'See your progress',description:'Track your logs and stats in one place.'},{icon:'♡',title:'Support when you need it',description:'SOS support and breathing exercises during cravings.'},{icon:'↗',title:'Sync between devices',description:'With an account, sync your progress across devices.'}]
 function Home(){const {tr,language}=useSiteLocale();const translatedFeatures=language==='en'?featuresEn:features;return <><section className="hero wrap"><div className="hero-copy"><Reveal><span className="eyebrow">{tr("DIN RESA, I DIN TAKT","YOUR JOURNEY, YOUR PACE")}</span><h1>{tr("Små steg.","Small steps.")}<br/><em>{tr("Stor förändring.","Big change.")}</em></h1><p className="lead">{tr("En lugnare och tydligare väg mot ett rökfritt liv. Följ din utveckling, hitta stöd när röksuget kommer och bygg vanor som håller.","A calmer, clearer path toward a smoke-free life. Track your progress, find support during cravings and build lasting habits.")}</p><div className="button-row"><Link className="button primary" to="/download">Utforska Preview <span aria-hidden="true">↗</span></Link><a className="button outline" href="#funktioner">{tr("Se funktionerna","See features")}</a></div><p className="fineprint">{tr("Android · Preview-version under utveckling","Android · Preview version in development")}</p></Reveal></div><Reveal delay={.2}><ProgressPreview/></Reveal></section><section id="funktioner" className="section wrap"><Reveal><span className="eyebrow">{tr("BYGGD FÖR VARDAGEN","BUILT FOR EVERYDAY LIFE")}</span><h2>{tr("Allt du behöver för att fortsätta","Everything you need to keep going")}</h2></Reveal><div className="feature-grid">{translatedFeatures.map((feature,i)=><Reveal key={feature.title} delay={i*.07}><article className="feature-card"><span className="feature-icon" aria-hidden="true">{feature.icon}</span><h3>{feature.title}</h3><p>{feature.description}</p></article></Reveal>)}</div></section><section className="wrap section"><Reveal><div className="cta"><div><span className="eyebrow">{tr("BÖRJA NÄR DU ÄR REDO","START WHEN YOU'RE READY")}</span><h2>{tr("En förändring som börjar med dig.","Change starts with you.")}</h2><p>{tr("Upptäck Smoke Less för Android och följ utvecklingen av appen.","Explore Smoke Less for Android and follow its development.")}</p></div><Link className="button primary" to="/download">{tr("Till nedladdning ↗","Go to downloads ↗")}</Link></div></Reveal></section></>}
-function Download(){const {tr}=useSiteLocale();
+function Download(){
+ const {tr}=useSiteLocale()
+ const {user,loading:authLoading}=useSiteAuth()
+ const access=useBetaAccess(user?.id)
+ if(!authLoading&&!access.loading&&access.mode==='release')return <PublicDownload/>
+ return <Page eyebrow="ANDROID" title={tr('Ladda ner Smoke Less','Download Smoke Less')}>
+  <section className="panel download-panel">
+   <h2>{tr('Stängd Android-beta','Closed Android beta')}</h2>
+   {authLoading||access.loading?<p role="status">{tr('Kontrollerar åtkomst…','Checking access…')}</p>:
+    access.mode!=='beta'?<p>{tr('Betanedladdningen är stängd just nu.','Beta downloads are currently closed.')}</p>:
+    user&&access.application?.user_id===user.id&&access.application.status==='approved'?<>
+     <BetaDownloadButton key={user.id} className="button primary"/>
+     <p className="fineprint">{tr('Öppna APK-filen på din Android-telefon och följ installationsanvisningarna.','Open the APK on your Android phone and follow the installation instructions.')}</p>
+    </>:<>
+     <p>{tr('Du behöver ett godkänt betakonto för att ladda ner appen.','You need an approved beta account to download the app.')}</p>
+     <a className="button primary" href="/smoke-less/beta/">{tr('Till betaportalen','Go to beta portal')}</a>
+    </>}
+  </section>
+ </Page>
+}
+function PublicDownload(){const {tr}=useSiteLocale();
  const [state,setState]=useState<'loading'|'none'|'available'|'error'>('loading')
  const [manifest,setManifest]=useState<Manifest|null>(null)
  const [retry,setRetry]=useState(0)
