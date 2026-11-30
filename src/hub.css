@@ -73,3 +73,17 @@
 .wolf-hub .wolf-drawer-language .site-language-trigger{background:#11151c;border-color:#263244}
 .wolf-hub .wolf-drawer-language .site-language-trigger:hover{border-color:#60a5fa}
 .wolf-hub.hub-theme-light{--hub-bg:#f5f6f8;--hub-fg:#151b24;--hub-muted:#536274;--hub-card:#fff;--hub-line:#dce2e8;--hub-top:#fff}
+
+/* Silver details echo the metallic wolf artwork without recoloring projects. */
+.wolf-hub{--hub-silver:#c0c0c0;--hub-platinum:#e2e8f0}
+.wolf-hub .wolf-site-brand strong{color:var(--hub-platinum)}
+.wolf-hub .wolf-icon-btn,.wolf-hub .wolf-account-nav{color:var(--hub-silver);border-color:#414955}
+.wolf-hub .wolf-icon-btn:hover,.wolf-hub .wolf-account-nav:hover{border-color:#60a5fa;color:#e2e8f0;background:#142139}
+.wolf-hub .wolf-nav{border-bottom-color:#414955}
+.wolf-hub:not(.hub-theme-light) .hub-hero h1,.wolf-hub:not(.hub-theme-light) .hub-section-heading h2{color:var(--hub-platinum)}
+.wolf-hub:not(.hub-theme-light) .hub-card{border-color:#414955}
+.wolf-hub:not(.hub-theme-light) .hub-card.hub-smoke:hover{border-color:#33cf9b}
+.wolf-hub:not(.hub-theme-light) .hub-card.hub-vape:hover{border-color:#f97316}
+.wolf-hub:not(.hub-theme-light) .hub-card.hub-shadow:hover{border-color:#8b35f5}
+.wolf-hub .wolf-drawer-top b,.wolf-hub .wolf-drawer-link:not(.active){color:var(--hub-platinum)}
+.wolf-hub .wolf-drawer-top,.wolf-hub .wolf-drawer-foot{border-color:#414955}
