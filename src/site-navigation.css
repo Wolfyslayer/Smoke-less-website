@@ -74,3 +74,6 @@
 /* Artwork owns its appearance, not the legacy placeholder badge. */
 .wolf-nav img.wolf-site-mark{display:block;width:48px;height:48px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain;flex-shrink:0}
 @media(max-width:600px){.wolf-nav img.wolf-site-mark{width:40px;height:40px}}
+
+/* Preserve rounded project artwork; hub uses its own flat identity. */
+.wolf-nav-smoke img.wolf-site-mark,.wolf-nav-vape img.wolf-site-mark{border-radius:12px}
