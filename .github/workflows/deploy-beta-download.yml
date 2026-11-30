@@ -33,4 +33,4 @@ jobs:
           supabase functions deploy beta-download \
             --project-ref twbwxvtazortlxzxdvtt \
             --no-verify-jwt \
-            --use-api
+            --use-api --yes
