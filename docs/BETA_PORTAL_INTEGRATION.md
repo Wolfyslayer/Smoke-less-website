@@ -57,11 +57,11 @@ on conflict (user_id) do nothing;
    i Supabase. Använd basadressen från R2:s S3 API utan avslutande snedstreck
    eller bucketnamn. I GitHub används `R2_ACCESS_KEY_ID` och `R2_SECRET_ACCESS_KEY`
    för token med läs-/skrivåtkomst. I Supabase använder samma namn lästoken.
-3. Driftsätt Edge Function från webb-repots rot:
-
-   ```sh
-   supabase functions deploy beta-download --project-ref twbwxvtazortlxzxdvtt --no-verify-jwt
-   ```
+3. Skapa en Supabase-access-token för kontot som har åtkomst till projektet
+   och lägg den i webb-repots **Settings → Secrets and variables → Actions**
+   som `SUPABASE_ACCESS_TOKEN`. Kör **Deploy beta-download to Supabase**
+   manuellt från webb-repots `main` i GitHub Actions. Workflödet driftsätter
+   enbart `beta-download`. SQL-migreringarna och R2-secrets ställs in separat.
 
    Funktionen verifierar användarens token via Supabase Auth och kontrollerar
    portalläge, betastatus och aktiv APK innan den signerar en R2-länk i 120 sekunder.
