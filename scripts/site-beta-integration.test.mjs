@@ -117,7 +117,7 @@ test('Vape account inherits VapeCalc orange/nav palette and stored light/dark mo
   const css=read('src/auth/auth.css')
   const language=read('src/components/site-language-modal.css')
   const mainVape=read('apps/vape-calculator/src/styles.css')
-  assert.ok(nav.includes('vape-calculator') && nav.includes('/assets/brand/') && nav.includes('/logo.webp'))
+  assert.ok(nav.includes('vape-calculator') && nav.includes('/assets/brand/') && nav.includes('/logo-transparent.webp'))
   assert.ok(nav.includes('<img className="wolf-site-mark"'))
   assert.ok(nav.includes('wolf-site-accent'))
   assert.ok(nav.includes('section===\'vape\'&&onThemeChange'))

@@ -66,7 +66,7 @@ console.log('PASS: Wolfyslayer hub, Smoke Less, Vape Calculator and ShadowSlayer
    'confirmemail/index.html':'wolfyslayer',
    'recoverpassword/index.html':'wolfyslayer',
  }
- const assetNames = ['favicon.ico','favicon-48.png','favicon-96.png','apple-touch-icon.png','icon-192.png','icon-512.png','logo.webp','og-image.jpg']
+ const assetNames = ['favicon.ico','favicon-48.png','favicon-96.png','apple-touch-icon.png','icon-192.png','icon-512.png','logo.webp','logo-transparent.webp','og-image.jpg']
  for (const project of new Set(Object.values(brandRoutes))) {
    for (const name of assetNames) await access(resolve(dist,'assets/brand',project,name))
  }
@@ -89,4 +89,4 @@ console.log('PASS: Wolfyslayer hub, Smoke Less, Vape Calculator and ShadowSlayer
      ].join('\n'))
    await writeFile(file,html)
  }
- console.log('PASS: all 32 brand assets and route metadata verified')
+ console.log('PASS: all 36 brand assets and route metadata verified')
