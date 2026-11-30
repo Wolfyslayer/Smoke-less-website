@@ -70,3 +70,10 @@
 .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .wolf-icon-btn{background:#202633;color:#f4f4f6;border-color:#303744}
 .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .wolf-drawer-projects{color:#848d9f}
 @media(max-width:600px){.wolf-nav-vape .wolf-nav-inner{min-height:70px;padding-inline:16px}.wolf-nav-vape .wolf-site-mark{width:35px;height:35px}.wolf-nav-vape .wolf-site-brand strong{font-size:20px}.wolf-nav-vape .wolf-nav-actions{gap:7px}.wolf-nav-vape .wolf-icon-btn{min-width:39px;height:39px}.wolf-nav-vape .wolf-account-nav{min-height:39px;height:39px;padding:0 8px}}
+
+/* Artwork owns its appearance, not the legacy placeholder badge. */
+.wolf-nav img.wolf-site-mark{display:block;width:48px;height:48px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain;flex-shrink:0}
+@media(max-width:600px){.wolf-nav img.wolf-site-mark{width:40px;height:40px}}
+
+/* Preserve rounded project artwork; hub uses its own flat identity. */
+.wolf-nav-smoke img.wolf-site-mark,.wolf-nav-vape img.wolf-site-mark{border-radius:12px}
