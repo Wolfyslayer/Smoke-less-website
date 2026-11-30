@@ -200,3 +200,6 @@
 .drawer-language-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px;color:var(--text);font-size:14px;font-weight:700}
 .drawer-language-row .vape-lang-trigger{min-width:104px;height:43px;gap:9px}
 .drawer-language-row .vape-lang-trigger span:nth-child(2){display:inline}
+
+img.brand-symbol,.brand-compact img.brand-symbol{display:block;width:48px;height:48px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain;flex-shrink:0}
+@media(max-width:600px){img.brand-symbol,.brand-compact img.brand-symbol{width:40px;height:40px}}
