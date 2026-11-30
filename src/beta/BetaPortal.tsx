@@ -4,6 +4,7 @@ import { useSiteAuth } from '../auth/SiteAuthProvider'
 import { useSiteLocale } from '../SiteLocale'
 import { accountLink } from '../auth/returnTo'
 import { supabase } from './client'
+import { BetaDownloadButton } from './BetaDownloadButton'
 import { useBetaAccess } from './useBetaAccess'
 import type { BetaApplication, BetaStatus } from './useBetaAccess'
 import './beta.css'
@@ -57,28 +58,6 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
     if(dbError)setError(tr('Kunde inte skicka ansökan.','Unable to submit application.'))
     else refresh()
     setBusy(false)
-  }
-  async function downloadBeta() {
-    if (!user || access.mode !== 'beta' || access.application?.status !== 'approved' || busy) return
-    setBusy(true)
-    setError('')
-    try {
-      const { data, error: downloadError } = await supabase.functions.invoke<{url: string}>('beta-download', {
-        body: {},
-      })
-      if (downloadError || !data?.url) throw Error('Beta download unavailable')
-      const target = new URL(data.url)
-      if (!/^https:\/\/[a-f0-9]{32}(?:\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$/.test(target.origin) ||
-          !/^\/smoke-less-beta\/preview\/[1-9]\d*\/[a-f0-9]{64}\.apk$/.test(target.pathname) ||
-          !target.searchParams.has('X-Amz-Signature')) {
-        throw Error('Unexpected download URL')
-      }
-      window.location.assign(target.href)
-    } catch {
-      setError(tr('Ingen beta-APK är tillgänglig för ditt konto just nu.','No beta APK is available for your account right now.'))
-    } finally {
-      setBusy(false)
-    }
   }
   async function review(id:string,status:BetaStatus) {
     if(!user||!access.admin||busy||!statuses.includes(status))return
@@ -143,10 +122,8 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
          {access.application?<p role="status">{tr('Status','Status')}: <strong>{statusLabels[access.application.status]}</strong></p>:
           access.mode==='beta'?<button className="wolf-beta-button" type="button" onClick={()=>void apply()} disabled={busy}>{busy?tr('Skickar…','Submitting…'):tr('Ansök om betatestning','Apply for beta testing')}</button>:
           <p>{tr('Det går inte att skicka en ansökan just nu.','Applications are currently unavailable.')}</p>}
-         {access.mode==='beta'&&access.application?.status==='approved'&&
-          <button className="wolf-beta-button" type="button" onClick={()=>void downloadBeta()} disabled={busy}>
-            {busy?tr('Förbereder nedladdning…','Preparing download…'):tr('Ladda ner Android-beta','Download Android beta')}
-          </button>}
+         {access.mode==='beta'&&access.application?.user_id===user.id&&access.application.status==='approved'&&
+          <BetaDownloadButton className="wolf-beta-button" disabled={busy}/>}
          <a className="wolf-beta-inline" href="/smoke-less/account/">{tr('Se betastatus på mitt konto →','View beta status on my account →')}</a>
        </section>}
       {error&&<p className="wolf-beta-error" role="alert">{error}</p>}
