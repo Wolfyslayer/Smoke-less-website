@@ -203,3 +203,5 @@
 
 img.brand-symbol,.brand-compact img.brand-symbol{display:block;width:48px;height:48px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain;flex-shrink:0}
 @media(max-width:600px){img.brand-symbol,.brand-compact img.brand-symbol{width:40px;height:40px}}
+
+img.brand-symbol,.brand-compact img.brand-symbol{border-radius:12px}
