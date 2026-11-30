@@ -96,3 +96,39 @@ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
+
+-- The report author has been revoked by the preceding cases.
+do $$
+begin
+  begin
+    perform public.review_beta_report('10000000-0000-0000-0000-000000000001', 0, 'resolved', 'high', 'Unauthorized');
+    raise exception 'Reporter reviewed a report';
+  exception when insufficient_privilege then null;
+  end;
+  if exists (select 1 from public.beta_report_events) then
+    raise exception 'Non-admin read report events';
+  end if;
+end $$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', false);
+do $$
+declare
+  current_revision integer;
+begin
+  current_revision := public.review_beta_report('10000000-0000-0000-0000-000000000001', 0, 'resolved', 'high', 'Verified reply');
+  if current_revision <> 1
+    or not exists (select 1 from public.beta_reports where revision = 1 and status = 'resolved' and priority = 'high')
+    or not exists (select 1 from public.beta_report_events where old_status = 'open' and new_status = 'resolved' and replied)
+    or not exists (select message from public.beta_report_replies where message = 'Verified reply') then
+    raise exception 'Review was not recorded atomically';
+  end if;
+  begin
+    perform public.review_beta_report('10000000-0000-0000-0000-000000000001', 0, 'closed', 'urgent', 'Stale reply');
+    raise exception 'Stale review was recorded';
+  exception when sqlstate 'PT409' then null;
+  end;
+  if (select count(*) from public.beta_report_events) <> 1
+    or exists (select message from public.beta_report_replies where message = 'Stale reply') then
+    raise exception 'Stale review changed history';
+  end if;
+end $$;

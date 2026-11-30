@@ -28,5 +28,6 @@ SQL
   cat supabase/migrations/202611170001_beta_portal.sql
   cat supabase/migrations/202611170002_release_lock.sql
   cat supabase/migrations/202611300003_beta_feedback.sql
+  cat supabase/migrations/202611300004_beta_report_review.sql
   cat supabase/tests/beta_feedback.sql
 } | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 -q
