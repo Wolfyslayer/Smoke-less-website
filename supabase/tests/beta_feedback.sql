@@ -15,23 +15,17 @@ begin
   if has_table_privilege('anon', 'public.beta_reports', 'select') then
     raise exception 'Anonymous users can read reports';
   end if;
-  if (select public from storage.buckets where id = 'beta-report-screenshots') is distinct from false then
-    raise exception 'Screenshot bucket is public or missing';
-  end if;
 end $$;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', false);
 insert into public.beta_reports(id, kind, title, description)
 values ('10000000-0000-0000-0000-000000000001', 'bug', 'Example', 'Example description');
-insert into storage.objects(bucket_id, name)
-values ('beta-report-screenshots', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001.png');
 
 do $$
 begin
-  if (select count(*) from public.beta_reports) <> 1
-     or (select count(*) from storage.objects) <> 1 then
-    raise exception 'Approved owner cannot read own report and screenshot';
+  if (select count(*) from public.beta_reports) <> 1 then
+    raise exception 'Approved owner cannot read own report';
   end if;
   begin
     insert into public.beta_reports(reporter_id, kind, title, description)
@@ -61,16 +55,9 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002
 do $$
 begin
   if exists (select 1 from public.beta_reports)
-     or exists (select message from public.beta_report_replies)
-     or exists (select 1 from storage.objects) then
-    raise exception 'Approved user accessed another user report, reply, or screenshot';
+     or exists (select message from public.beta_report_replies) then
+    raise exception 'Approved user accessed another user report or reply';
   end if;
-  begin
-    insert into storage.objects(bucket_id, name)
-    values ('beta-report-screenshots', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000002.png');
-    raise exception 'Approved user attached to another user report';
-  exception when insufficient_privilege then null;
-  end;
 end $$;
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', false);
@@ -87,9 +74,8 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004
 do $$
 begin
   if (select count(*) from public.beta_reports) <> 1
-     or (select count(message) from public.beta_report_replies) <> 1
-     or (select count(*) from storage.objects) <> 1 then
-    raise exception 'Admin cannot read report, reply, or screenshot';
+     or (select count(message) from public.beta_report_replies) <> 1 then
+    raise exception 'Admin cannot read report or reply';
   end if;
 end $$;
 
@@ -101,8 +87,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001
 do $$
 begin
   if exists (select 1 from public.beta_reports)
-     or exists (select message from public.beta_report_replies)
-     or exists (select 1 from storage.objects) then
+     or exists (select message from public.beta_report_replies) then
     raise exception 'Revoked user retains report access';
   end if;
   begin

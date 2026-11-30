@@ -19,7 +19,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
   const [file, setFile] = useState<File | null>(null)
   const [fileInputKey, setFileInputKey] = useState(0)
   const [draftId, setDraftId] = useState<string | null>(null)
-  const [pendingUpload, setPendingUpload] = useState<{ reportId: string; objectId: string; file: File } | null>(null)
+  const [pendingUpload, setPendingUpload] = useState<{ reportId: string; file: File } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'ready' | 'invalidFile' | 'failed' | 'partial' | 'sent'>('ready')
   const statuses = {
@@ -49,7 +49,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
 
   async function finishUpload(upload: NonNullable<typeof pendingUpload>) {
     try {
-      await uploadScreenshot(upload.reportId, upload.objectId, upload.file)
+      await uploadScreenshot(upload.reportId, upload.file)
       setPendingUpload(null)
       setSubmitStatus('sent')
       setRefresh(value => value + 1)
@@ -79,7 +79,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
       setFileInputKey(value => value + 1)
       setPage(0)
       setRefresh(value => value + 1)
-      if (file) await finishUpload({ reportId, objectId: crypto.randomUUID(), file })
+      if (file) await finishUpload({ reportId, file })
       else setSubmitStatus('sent')
     } catch {
       setSubmitStatus('failed')
@@ -181,11 +181,11 @@ function ReportDetails({ report, status }: { report: Report; status: string }) {
     }
   }
 
-  async function download(file: string) {
+  async function download() {
     setDownloading(true)
     setDownloadFailed(false)
     try {
-      window.location.assign(await screenshotDownload(report.id, file, `screenshot.${file.split('.').at(-1)}`))
+      await screenshotDownload(report.id)
     } catch {
       setDownloadFailed(true)
     } finally {
@@ -211,10 +211,11 @@ function ReportDetails({ report, status }: { report: Report; status: string }) {
         {replyPage > 0 && <button type="button" disabled={loading} onClick={() => void load(replyPage - 1)}>{tr('Nyare svar', 'Newer replies')}</button>}
         {details.replies.length === reportPageSize && <button type="button" disabled={loading} onClick={() => void load(replyPage + 1)}>{tr('Äldre svar', 'Older replies')}</button>}
       </div>
-      {details.files.map((file, index) => <button type="button" className="wolf-beta-button" key={file}
-        disabled={downloading} onClick={() => void download(file)}>
-        {tr('Ladda ner skärmbild', 'Download screenshot')} {index + 1}
-      </button>)}
+      {details.screenshot && <button type="button" className="wolf-beta-button"
+        disabled={downloading} onClick={() => void download()}>
+        {tr('Ladda ner skärmbild', 'Download screenshot')}
+      </button>}
+      {details.screenshotFailed && <p role="alert">{tr('Skärmbilden kunde inte kontrolleras.', 'Could not check for a screenshot.')}</p>}
     </>}
     {failed && <button type="button" className="wolf-beta-button" onClick={() => void load()}>{tr('Försök igen', 'Try again')}</button>}
     {downloadFailed && <p role="alert">{tr('Bilagan kunde inte laddas ner.', 'Could not download the attachment.')}</p>}

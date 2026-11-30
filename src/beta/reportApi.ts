@@ -11,7 +11,6 @@ export type Report = {
   created_at: string
 }
 
-const bucket = supabase.storage.from('beta-report-screenshots')
 const extensions = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 export const maxScreenshotBytes = 5 * 1024 * 1024
 export const reportPageSize = 20
@@ -36,31 +35,41 @@ export async function createReport(id: string, kind: ReportKind, title: string, 
   }
 }
 
-export async function uploadScreenshot(reportId: string, objectId: string, file: File) {
+function screenshotEndpoint(reportId: string) {
+  return `beta-feedback-screenshot?report=${encodeURIComponent(reportId)}`
+}
+
+export async function uploadScreenshot(reportId: string, file: File) {
   if (!validScreenshot(file)) throw new Error('Invalid screenshot')
-  const extension = extensions[file.type as keyof typeof extensions]
-  const fileName = `${objectId}.${extension}`
-  const { error } = await bucket.upload(`${reportId}/${fileName}`, file, { upsert: false, contentType: file.type })
-  if (error) {
-    // A timed-out request may have completed. Check the exact object before asking for a retry.
-    const { data, error: listError } = await bucket.list(reportId, { search: fileName, limit: 1 })
-    if (listError || !data?.some(item => item.name === fileName)) throw error
-  }
+  const { error } = await supabase.functions.invoke(screenshotEndpoint(reportId), {
+    method: 'PUT', body: file, headers: { 'Content-Type': file.type },
+  })
+  if (error) throw error
 }
 
 export async function readReportDetails(reportId: string, firstReply: number) {
-  const [replies, files] = await Promise.all([
+  const [replies, screenshot] = await Promise.all([
     supabase.from('beta_report_replies').select('id,message,created_at')
       .eq('report_id', reportId).order('created_at', { ascending: false }).order('id', { ascending: false })
       .range(firstReply, firstReply + reportPageSize - 1),
-    bucket.list(reportId, { limit: 100 }),
+    supabase.functions.invoke<{ present: boolean }>(screenshotEndpoint(reportId) + '&metadata=1', { method: 'GET' }),
   ])
-  if (replies.error || files.error) throw replies.error ?? files.error
-  return { replies: replies.data, files: files.data.map(file => file.name) }
+  if (replies.error) throw replies.error
+  return { replies: replies.data, screenshot: screenshot.data?.present === true, screenshotFailed: !!screenshot.error }
 }
 
-export async function screenshotDownload(reportId: string, file: string, objectName: string) {
-  const { data, error } = await bucket.createSignedUrl(`${reportId}/${file}`, 60, { download: objectName })
-  if (error || !data?.signedUrl) throw error ?? new Error('Missing download link')
-  return data.signedUrl
+export async function screenshotDownload(reportId: string) {
+  const { data, error, response } = await supabase.functions.invoke<Blob>(screenshotEndpoint(reportId), { method: 'GET' })
+  if (error || !(data instanceof Blob)) throw error ?? new Error('Screenshot unavailable')
+  const filename = /^attachment; filename="(screenshot\.(?:png|jpg|webp))"$/.exec(
+    response?.headers.get('Content-Disposition') ?? '',
+  )?.[1] ?? 'screenshot'
+  const url = URL.createObjectURL(data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
