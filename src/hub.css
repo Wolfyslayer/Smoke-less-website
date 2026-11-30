@@ -61,3 +61,15 @@
 .wolf-hub .hub-explore,.wolf-hub .hub-skip{background:#2563eb}
 .wolf-hub .hub-explore:hover{background:#1d4ed8}
 .wolf-hub .wolf-nav-hub~.wolf-nav-shade+.wolf-nav-drawer .wolf-drawer-link.active{color:#93c5fd}
+
+/* Black and blue Wolfyslayer identity, scoped to the hub. */
+.wolf-hub{--hub-bg:#050505;--hub-fg:#f5f5f5;--hub-muted:#a1a1aa;--hub-card:#111111;--hub-line:#292929;--hub-top:#080808}
+.wolf-hub .wolf-nav{background:#080808;--wolf-line:#252b35;--wolf-accent:#60a5fa}
+.wolf-hub .wolf-icon-btn,.wolf-hub .wolf-account-nav{background:#11151c;border-color:#263244}
+.wolf-hub .hub-ambient{background:radial-gradient(ellipse 55% 27% at 85% 4%,#2563eb16,transparent)}
+.wolf-hub .wolf-nav-drawer{background:#0b0b0b;border-color:#252b35;--wolf-accent:#60a5fa}
+.wolf-hub .wolf-drawer-top,.wolf-hub .wolf-drawer-foot{border-color:#252b35}
+.wolf-hub .wolf-drawer-link:hover,.wolf-hub .wolf-drawer-link.active{background:#142139;border-color:#263c60;color:#93c5fd}
+.wolf-hub .wolf-drawer-language .site-language-trigger{background:#11151c;border-color:#263244}
+.wolf-hub .wolf-drawer-language .site-language-trigger:hover{border-color:#60a5fa}
+.wolf-hub.hub-theme-light{--hub-bg:#f5f6f8;--hub-fg:#151b24;--hub-muted:#536274;--hub-card:#fff;--hub-line:#dce2e8;--hub-top:#fff}
