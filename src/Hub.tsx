@@ -24,17 +24,17 @@ export default function Hub(){
         <div className="hub-section-heading"><span className="hub-eyebrow">{tr('VÅRA PROJEKT','OUR PROJECTS')}</span><h2>{tr('Hitta rätt verktyg för dig.','Find the right tool for you.')}</h2></div>
         <div className="hub-card-grid">
           <a className="hub-card hub-smoke" href="/smoke-less/">
-            <div className="hub-card-top"><span className="hub-card-icon" aria-hidden="true">♡</span><span className="hub-card-label">{tr('ANDROID-APP','ANDROID APP')}</span></div>
+            <div className="hub-card-top"><img className="hub-card-icon" src="/assets/brand/smoke-less/logo.webp" alt="" width={64} height={64} style={{objectFit:'contain'}}/><span className="hub-card-label">{tr('ANDROID-APP','ANDROID APP')}</span></div>
             <div className="hub-card-copy"><h3>Smoke Less</h3><p>{tr('En lugnare väg mot ett rökfritt liv. Planera, följ dina framsteg och hitta stöd när du behöver det.','A calmer path toward a smoke-free life. Plan your journey, follow your progress and find support when you need it.')}</p></div>
             <span className="hub-card-bottom">{tr('Upptäck Smoke Less','Explore Smoke Less')} <span>↗</span></span>
           </a>
           <a className="hub-card hub-vape" href="/vape-calculator/">
-            <div className="hub-card-top"><span className="hub-card-icon" aria-hidden="true">⌁</span><span className="hub-card-label">{tr('BERÄKNINGSVERKTYG','CALCULATION TOOL')}</span></div>
+            <div className="hub-card-top"><img className="hub-card-icon" src="/assets/brand/vape-calculator/logo.webp" alt="" width={64} height={64} style={{objectFit:'contain'}}/><span className="hub-card-label">{tr('BERÄKNINGSVERKTYG','CALCULATION TOOL')}</span></div>
             <div className="hub-card-copy"><h3>Vape Calculator</h3><p>{tr('Räkna på nikotinstyrka, planera shots och skapa egna DIY-recept med tydliga PG/VG-beräkningar.','Calculate nicotine strength, plan shots and create your own DIY recipes with clear PG/VG calculations.')}</p></div>
             <span className="hub-card-bottom">{tr('Öppna kalkylatorn','Open calculator')} <span>↗</span></span>
           </a>
           <a className="hub-card hub-shadow" href="/shadow-slayers/">
-            <div className="hub-card-top"><span className="hub-card-icon" aria-hidden="true">✧</span><span className="hub-card-label">{tr('DISCORD-BOT','DISCORD BOT')}</span></div>
+            <div className="hub-card-top"><img className="hub-card-icon" src="/assets/brand/shadowslayers/logo.webp" alt="" width={64} height={64} style={{objectFit:'contain'}}/><span className="hub-card-label">{tr('DISCORD-BOT','DISCORD BOT')}</span></div>
             <div className="hub-card-copy"><h3>ShadowSlayers</h3><p>{tr('En fristående Discord-bot för moderation, roller, support och communityhantering. Under utveckling.','An independent Discord bot for moderation, roles, support and community management. In development.')}</p></div>
             <span className="hub-card-bottom">{tr('Upptäck ShadowSlayers','Explore ShadowSlayers')} <span>↗</span></span>
           </a>
