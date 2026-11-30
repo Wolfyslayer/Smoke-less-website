@@ -4,6 +4,7 @@ import { useSiteAuth } from '../auth/SiteAuthProvider'
 import { useSiteLocale } from '../SiteLocale'
 import { accountLink } from '../auth/returnTo'
 import { supabase } from './client'
+import BetaFeedback from './BetaFeedback'
 import { BetaDownloadButton } from './BetaDownloadButton'
 import { useBetaAccess } from './useBetaAccess'
 import type { BetaApplication, BetaStatus } from './useBetaAccess'
@@ -126,6 +127,8 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
           <BetaDownloadButton className="wolf-beta-button" disabled={busy}/>}
          <a className="wolf-beta-inline" href="/smoke-less/account/">{tr('Se betastatus på mitt konto →','View beta status on my account →')}</a>
        </section>}
+      {!loading && !adminOnly && user && access.configured && access.application?.status === 'approved' &&
+        <BetaFeedback key={user.id} userId={user.id} />}
       {error&&<p className="wolf-beta-error" role="alert">{error}</p>}
     </main>
   </div>

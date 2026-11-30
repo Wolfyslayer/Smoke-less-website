@@ -80,3 +80,17 @@ on conflict (user_id) do nothing;
 
 Det publika webbmanifestet används för GitHub Releases-flödet. Den privata
 betan använder signerade länkar till R2.
+
+## Privata skärmbilder för betafeedback
+
+Rapporter och svar ligger i Supabase. Edge Function `beta-feedback-screenshot` kontrollerar det befintliga kontot och rapportens RLS vid varje anrop. Endast en godkänd rapportägare får ladda upp en skärmbild. Rapportägaren med aktuell betaåtkomst och verifierade administratörer får hämta den.
+
+Använd en privat R2-bucket med namnet `smoke-less-feedback`. Håll offentlig bucket-åtkomst avstängd. Funktionen använder befintlig `R2_ENDPOINT` och en separat bucket-begränsad Object Read & Write-nyckel via Supabase-secrets `FEEDBACK_R2_ACCESS_KEY_ID` och `FEEDBACK_R2_SECRET_ACCESS_KEY`. Nyckeln lämnar aldrig servern. Supabase-funktionen skickar filen som en autentiserad nedladdning. Webbplatsen behöver ingen R2 CORS-konfiguration.
+
+1. Efter ägarens godkännande, kontrollera och tillämpa `202611300003_beta_feedback.sql` i det befintliga Supabase-projektet.
+2. Efter ägarens godkännande, konfigurera den privata bucketen och dess Supabase-secrets via respektive tjänst.
+3. Driftsätt `beta-feedback-screenshot` från den verifierade revisionen före webbplatsens merge. För framtida driftsättningar från `main` finns det manuella GitHub-arbetsflödet `Deploy beta-feedback-screenshot to Supabase`.
+4. Verifiera uppladdning och hämtning med en godkänd rapportägare. Verifiera administratörens läsning samt nekad åtkomst för andra testare, återkallade och anonyma användare.
+5. Merga webbplats-PR:n efter verifiering. GitHub Pages bygger och publicerar från `main`.
+
+PNG, JPEG och WebP stöds upp till 5 MiB. Varje rapport har en skärmbild på `reports/<report-id>/screenshot`. En upprepad uppladdning bevarar den redan sparade bilden. APK-bucketen och releasekontrollerna används som tidigare.

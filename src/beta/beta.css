@@ -27,3 +27,10 @@
 .wolf-beta-account .wolf-auth-link{margin:0;color:#93f6ce}
 .wolf-beta :focus-visible,.wolf-account--smoke :focus-visible{outline:3px solid #62e6ae;outline-offset:3px}
 @media(max-width:540px){.wolf-beta-main{padding:32px 15px 60px}.wolf-beta-panel,.wolf-beta-account{padding:20px}.wolf-beta-actions{align-items:stretch}.wolf-beta-actions button{flex:1}}
+
+.wolf-beta-report-form{display:grid;gap:14px;margin-block:16px}
+.wolf-beta-report-form label{display:grid;gap:6px;font-weight:650}
+.wolf-beta-report-form :is(input,select,textarea){width:100%;box-sizing:border-box;padding:10px;background:#0a1b15;color:#eafaf3;border:1px solid #2f5141;border-radius:10px;font:inherit}
+.wolf-beta-report-form .wolf-beta-button{justify-self:start}
+.wolf-beta-report-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.wolf-beta-entry summary{cursor:pointer;overflow-wrap:anywhere}
