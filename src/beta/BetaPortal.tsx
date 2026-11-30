@@ -68,8 +68,9 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
       })
       if (downloadError || !data?.url) throw Error('Beta download unavailable')
       const target = new URL(data.url)
-      if (target.origin !== 'https://twbwxvtazortlxzxdvtt.supabase.co' ||
-          !target.pathname.startsWith('/storage/v1/object/sign/smoke-less-beta/')) {
+      if (!/^https:\/\/[a-f0-9]{32}(?:\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$/.test(target.origin) ||
+          !/^\/smoke-less-beta\/preview\/[1-9]\d*\/[a-f0-9]{64}\.apk$/.test(target.pathname) ||
+          !target.searchParams.has('X-Amz-Signature')) {
         throw Error('Unexpected download URL')
       }
       window.location.assign(target.href)

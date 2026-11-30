@@ -45,41 +45,38 @@ on conflict (user_id) do nothing;
 - Publicering och nedladdning av APK:er är **inte aktiverade**. De kräver senare säker Edge Function, signerad artefakt och fristående releasegrind. Den gamla publik-URL-baserade Preview-funktionen är ännu inte en betaskyddad nedladdning.
 - GitHub CI verifierar kod och statiska kontrakt, **inte** live-Supabase-migreringarna eller verklig RLS-isolering.
 
-## Privat APK-distribution
+## Privat APK-distribution via Cloudflare R2
 
-1. Applicera `supabase/migrations/202611300001_private_beta_apk.sql` efter de två
-   beta-migreringarna i projektet `twbwxvtazortlxzxdvtt`. Verifiera att
-   `smoke-less-beta` visas som privat och att projektets Storage-gräns rymmer
-   kandidatens APK. Bucketen använder projektets filstorleksgräns.
-2. Publicera Edge Function från webb-repots rot:
+1. Applicera de två beta-migreringarna ovan och därefter
+   `202611300001_private_beta_apk.sql` och `202611300002_private_beta_r2.sql`
+   i Supabase-projektet `twbwxvtazortlxzxdvtt`. Kör endast migreringar som saknas.
+   APK-filen ligger i R2. SQL-migreringarna konfigurerar releaseinformationen
+   och behörighetskontrollen.
+2. Använd den privata R2-bucketen `smoke-less-beta`. Sätt `R2_ENDPOINT` som
+   GitHub Actions-variabel i app-repots miljö `preview` och som Edge Function-secret
+   i Supabase. Använd basadressen från R2:s S3 API utan avslutande snedstreck
+   eller bucketnamn. I GitHub används `R2_ACCESS_KEY_ID` och `R2_SECRET_ACCESS_KEY`
+   för token med läs-/skrivåtkomst. I Supabase använder samma namn lästoken.
+3. Driftsätt Edge Function från webb-repots rot:
 
    ```sh
    supabase functions deploy beta-download --project-ref twbwxvtazortlxzxdvtt --no-verify-jwt
    ```
 
-   Funktionen verifierar access-token via Supabase Auth vid varje anrop och
-   kontrollerar portalläge, godkänt konto och aktiv APK i databasen. Den använder
-   Supabase Edge-miljöns inbyggda `SUPABASE_URL` och `SUPABASE_SERVICE_ROLE_KEY`.
-3. I app-repots GitHub-miljö `preview`, lägg den serverbaserade Supabase-nyckeln
-   (`sb_secret_…`, under Project Settings → API Keys) i `SUPABASE_BETA_KEY`.
-   Lägg nyckeln enbart som Actions Secret. Använd befintliga `EXPO_TOKEN` och
-   `PREVIEW_GOOGLE_SERVICES_JSON_BASE64` som secrets och
-   `PREVIEW_CERTIFICATE_SHA256` som variabel eller secret med Preview-certifikatets
-   SHA-256. Expo Preview-projektet måste ha befintlig signering och rätt
-   Firebase-konfiguration. Kontrollera att Expos interna bygglänkar kräver
-   autentisering och håll artefaktlänkar utanför publika loggar och sidor.
-4. När workflowet finns på app-repots `main`, kör **Build private Smoke Less
-   beta** från `main`, fyll i release notes och välj `confirm`. Lämna
-   `build_id` tomt för att bygga senaste #184-commit, eller återanvänd en färdig
-   EAS-build från samma commit. Om en emulator eller testare redan har ett högre
-   `versionCode`, synka EAS Preview-räknaren upp till det numret först.
-   Det manuella workflowet laddar upp, läser tillbaka och verifierar filen innan
-   versionen blir aktiv. Portalläget ändras via adminpanelen.
-5. Håll portalen stängd under konfigureringen. Välj sedan **Betatestning** och
-   prova med separata testkonton: utloggad, väntande, godkänd och återkallad.
-   Godkänd testare ska kunna installera APK:n och uppgradera med data kvar.
-   Övriga ska nekas nya länkar. Redan utfärdade länkar kan fungera i högst
-   två minuter. Testa också att stängt portalläge nekar nya länkar.
+   Funktionen verifierar användarens token via Supabase Auth och kontrollerar
+   portalläge, betastatus och aktiv APK innan den signerar en R2-länk i 120 sekunder.
+4. Behåll befintliga `SUPABASE_BETA_KEY`, `EXPO_TOKEN`,
+   `PREVIEW_GOOGLE_SERVICES_JSON_BASE64` och `PREVIEW_CERTIFICATE_SHA256`
+   i GitHub-miljön `preview`. Expo behöver rätt Preview-signering,
+   Firebase-konfiguration och ett tillräckligt högt nästa versionCode.
+5. När båda PR:arna är mergade, starta **Build private Smoke Less beta** från
+   app-repots `main`. Fyll i versionsanteckningar och välj `confirm`. Lämna
+   `build_id` tomt för ett nytt bygge eller ange ett befintligt EAS-bygge från
+   aktuell fas 32-commit. Workflowet verifierar den signerade APK:n och
+   läser tillbaka R2-objektet innan databasen aktiverar versionen.
+6. Öppna **Betatestning** i adminpanelen och prova med ett godkänt testkonto.
+   Kontrollera också att utloggade, väntande och återkallade konton nekas
+   nya länkar och att portalläget Stängd nekar nya länkar.
 
 Det publika webbmanifestet används för GitHub Releases-flödet. Den privata
-betan använder Storage och delar ut tidsbegränsade länkar via portalen.
+betan använder signerade länkar till R2.
