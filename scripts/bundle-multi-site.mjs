@@ -50,3 +50,43 @@ for (const path of ['index.html', 'smoke-less/index.html', 'vape-calculator/inde
   await access(resolve(dist,path))
 }
 console.log('PASS: Wolfyslayer hub, Smoke Less, Vape Calculator and ShadowSlayers dashboard bundled into one Pages deployment')
+
+ // Apply branding after all independent builds, so static crawlers see the same assets.
+ const brandRoutes = {
+   'index.html':'wolfyslayer',
+   'smoke-less/index.html':'smoke-less',
+   'smoke-less/account/index.html':'smoke-less',
+   'smoke-less/beta/index.html':'smoke-less',
+   'smoke-less/admin/index.html':'smoke-less',
+   'vape-calculator/index.html':'vape-calculator',
+   'vape-calculator/account/index.html':'vape-calculator',
+   'shadow-slayers/index.html':'shadowslayers',
+   'shadow-slayers/dashboard/index.html':'shadowslayers',
+   'account/index.html':'wolfyslayer',
+   'confirmemail/index.html':'wolfyslayer',
+   'recoverpassword/index.html':'wolfyslayer',
+ }
+ const assetNames = ['favicon.ico','favicon-48.png','favicon-96.png','apple-touch-icon.png','icon-192.png','icon-512.png','logo.webp','og-image.jpg']
+ for (const project of new Set(Object.values(brandRoutes))) {
+   for (const name of assetNames) await access(resolve(dist,'assets/brand',project,name))
+ }
+ for (const [route,project] of Object.entries(brandRoutes)) {
+   const file = resolve(dist,route)
+   const base = '/assets/brand/'+project
+   const image = 'https://wolfyslayer.online'+base+'/og-image.jpg'
+   const html = (await readFile(file,'utf8'))
+     .replace(/<link\b[^>]*\brel=["'](?:icon|shortcut icon|apple-touch-icon)["'][^>]*>/gi,'')
+     .replace(/<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image|twitter:card)["'][^>]*>/gi,'')
+     .replace('</head>',[
+       '<link rel="icon" href="'+base+'/favicon.ico" sizes="any">',
+       '<link rel="icon" type="image/png" sizes="48x48" href="'+base+'/favicon-48.png">',
+       '<link rel="icon" type="image/png" sizes="96x96" href="'+base+'/favicon-96.png">',
+       '<link rel="apple-touch-icon" sizes="180x180" href="'+base+'/apple-touch-icon.png">',
+       '<meta property="og:image" content="'+image+'">',
+       '<meta name="twitter:image" content="'+image+'">',
+       '<meta name="twitter:card" content="summary_large_image">',
+       '</head>'
+     ].join('\n'))
+   await writeFile(file,html)
+ }
+ console.log('PASS: all 32 brand assets and route metadata verified')
