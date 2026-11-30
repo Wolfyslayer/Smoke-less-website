@@ -55,7 +55,7 @@
 .wolf-hub .hub-vape .hub-card-bottom{color:#f97316}
 .wolf-hub .hub-card.hub-vape:hover{border-color:#f97316}
 .wolf-hub .hub-card.hub-vape:before{background:radial-gradient(circle,#f973163b,transparent 70%)}
-.wolf-hub img.hub-card-icon{width:72px;height:72px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain}
+.wolf-hub img.hub-card-icon{width:88px;height:88px;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain}
 .hub-theme-light .hub-eyebrow,.hub-theme-light .hub-pill{color:#1d4ed8}
 .hub-theme-light .hub-hero h1 em{background-image:linear-gradient(90deg,#2563eb,#1d4ed8)}
 .wolf-hub .hub-explore,.wolf-hub .hub-skip{background:#2563eb}
@@ -88,4 +88,4 @@
 .wolf-hub .wolf-drawer-top b,.wolf-hub .wolf-drawer-link:not(.active){color:var(--hub-platinum)}
 .wolf-hub .wolf-drawer-top,.wolf-hub .wolf-drawer-foot{border-color:#414955}
 
-.wolf-hub img.hub-card-icon{border-radius:16px}
+@media(max-width:760px){.wolf-hub img.hub-card-icon{width:80px;height:80px}}
