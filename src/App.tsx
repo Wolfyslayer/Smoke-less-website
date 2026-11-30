@@ -36,22 +36,34 @@ function Download(){
  const {tr}=useSiteLocale()
  const {user,loading:authLoading}=useSiteAuth()
  const access=useBetaAccess(user?.id)
- if(!authLoading&&!access.loading&&access.mode==='release')return <PublicDownload/>
- return <Page eyebrow="ANDROID" title={tr('Ladda ner Smoke Less','Download Smoke Less')}>
-  <section className="panel download-panel">
-   <h2>{tr('Stängd Android-beta','Closed Android beta')}</h2>
-   {authLoading||access.loading?<p role="status">{tr('Kontrollerar åtkomst…','Checking access…')}</p>:
-    access.mode!=='beta'?<p>{tr('Betanedladdningen är stängd just nu.','Beta downloads are currently closed.')}</p>:
-    user&&access.application?.user_id===user.id&&access.application.status==='approved'?<>
+ const loading=authLoading||access.loading
+ const betaOpen=access.mode==='beta'
+ const approved=Boolean(user&&access.application?.user_id===user.id&&access.application.status==='approved')
+ if(!loading&&access.mode==='release')return <PublicDownload/>
+ return <Page eyebrow="ANDROID PREVIEW" title={tr('Ladda ner Smoke Less','Download Smoke Less')}>
+  <p className="lead">{tr("Här hittar du verifierade Preview-versioner för Android. Appen utvecklas fortfarande och är inte en färdig produktionsrelease.","Here you'll find verified Preview versions for Android. The app is still in development, not a production release.")}</p>
+  <div className="panel download-panel">
+   <div className="download-panel-heading">
+    <h2>{tr('Senaste Preview-versionen','Latest Preview version')}</h2>
+    <span className="download-status" role="status" aria-live="polite">
+     {loading?tr('Kontrollerar…','Checking…'):betaOpen?tr('Stängd beta','Closed beta'):tr('Inte tillgänglig','Unavailable')}
+    </span>
+   </div>
+   {loading?<p>{tr('Kontrollerar åtkomst…','Checking access…')}</p>:
+    !betaOpen?<p>{tr('Betanedladdningen är stängd just nu.','Beta downloads are currently closed.')}</p>:
+    approved&&user?<>
+     <p>{tr('Ditt konto är godkänt för Android-betan.','Your account is approved for the Android beta.')}</p>
      <BetaDownloadButton key={user.id} className="button primary"/>
-     <p className="fineprint">{tr('Öppna APK-filen på din Android-telefon och följ installationsanvisningarna.','Open the APK on your Android phone and follow the installation instructions.')}</p>
     </>:<>
      <p>{tr('Du behöver ett godkänt betakonto för att ladda ner appen.','You need an approved beta account to download the app.')}</p>
      <a className="button primary" href="/smoke-less/beta/">{tr('Till betaportalen','Go to beta portal')}</a>
     </>}
-  </section>
+   <p className="fineprint">{tr('Android kan be dig godkänna installation.','Android may ask you to allow installation.')}</p>
+  </div>
+  <DownloadHelp/>
  </Page>
 }
+
 function PublicDownload(){const {tr}=useSiteLocale();
  const [state,setState]=useState<'loading'|'none'|'available'|'error'>('loading')
  const [manifest,setManifest]=useState<Manifest|null>(null)
@@ -67,9 +79,15 @@ function PublicDownload(){const {tr}=useSiteLocale();
    {state==='available'&&manifest?.downloadUrl&&<><dl className="download-facts"><div><dt>Version</dt><dd>{manifest.version}</dd></div><div><dt>{tr("Versionskod","Version code")}</dt><dd>{manifest.versionCode}</dd></div>{manifest.runtimeVersion&&<div><dt>Runtime</dt><dd>{manifest.runtimeVersion}</dd></div>}{date&&<div><dt>{tr("Publicerad","Published")}</dt><dd>{date}</dd></div>}<div><dt>{tr("Android-paket","Android package")}</dt><dd>{manifest.packageName}</dd></div></dl><a className="button primary" href={manifest.downloadUrl} rel="noopener noreferrer" target="_blank">{tr("Ladda ner Preview-APK ↗","Download Preview APK ↗")}</a><details className="download-checksum"><summary>{tr("Verifiera APK-filens SHA-256","Verify the APK SHA-256")}</summary><code>{manifest.sha256}</code><p className="fineprint">{tr("Jämför kontrollsumman med den nedladdade filen innan installation.","Compare the checksum with the downloaded file before installation.")}</p></details>{manifest.releaseNotes&&<div className="download-notes"><h3>{tr("Om versionen","About this version")}</h3><p>{manifest.releaseNotes}</p></div>}</>}
    <p className="fineprint">Nedladdningslänken visas endast när webbplatsens publiceringsmanifest innehåller en giltig Preview-version och GitHub Releases-länk. Android kan be dig godkänna installation.</p>
   </div>
+  <DownloadHelp/>
+ </Page>
+}
+function DownloadHelp(){
+ const {tr}=useSiteLocale()
+ return <>
   <div className="download-help"><section className="panel"><h2>{tr("Så installerar du","How to install")}</h2><ol><li>Ladda ner den verifierade APK-filen när den finns tillgänglig.</li><li>Öppna filen på din Android-telefon.</li><li>Följ Androids installationsanvisningar. Godkänn endast en källa du litar på.</li></ol></section><section className="panel"><h2>{tr("Innan du testar","Before testing")}</h2><p>Preview kan innehålla fel. Gästhistorik finns lokalt på enheten och kan gå förlorad vid ominstallation eller byte av telefon. Ett konto ger möjlighet till synkronisering.</p><p>Den separata Preview-appen använder paketnamnet <code>com.smokeless.app.preview</code>.</p></section></div>
   <Link className="text-link" to="/changelog">{tr("Visa versionshistorik →","View changelog →")}</Link>
- </Page>
+ </>
 }
 function Support(){const {tr}=useSiteLocale();return <Page eyebrow="HJÄLP & SUPPORT" title="Vi hjälper dig vidare"><p className="lead">{tr("Här samlar vi vanliga frågor och information om Smoke Less.","Common questions and information about Smoke Less.")}</p><div className="panel"><h2>{tr("Vanliga frågor","Frequently asked questions")}</h2><details><summary>{tr("Kan jag använda appen utan konto?","Can I use the app without an account?")}</summary><p>{tr("Ja. Gästuppgifter lagras lokalt och kan försvinna om appen avinstalleras eller du byter enhet.","Yes. Guest data is stored locally and can be lost after uninstalling or switching devices.")}</p></details><details><summary>{tr("Hur fungerar synkronisering?","How does syncing work?")}</summary><p>{tr("Med ett konto kan appen synkronisera framsteg mellan enheter.","An account lets the app sync your progress across devices.")}</p></details><details><summary>{tr("Var hämtar jag uppdateringar?","Where can I download updates?")}</summary><p>På <Link to="/download">nedladdningssidan</Link> visas verifierade Preview-versioner.</p></details></div><div className="panel"><h2>{tr("Kontakt och kontoradering","Contact and account deletion")}</h2><p>Kontakta oss på <a href="mailto:contact@wolfyslayer.online">contact@wolfyslayer.online</a> för frågor om appen eller om du behöver hjälp med ditt konto. För inloggade konton finns en serverbaserad raderingsfunktion i appens källkod, men den är ännu inte verifierad som driftsatt eller tillgänglig i appen. Du kan kontakta support för att få hjälp med en begäran om radering; ett mejl innebär inte att kontot automatiskt raderas.</p><p>I gästläge kan du radera lokal gästhistorik i appens historikinställningar. Det påverkar inte eventuella uppgifter i ett inloggat konto. Under tiden finns information om hur uppgifter hanteras på <Link to="/privacy">integritetssidan</Link>. Skicka inte känsliga hälsouppgifter via osäkra kontaktkanaler.</p></div></Page>}
 function Privacy(){const {tr}=useSiteLocale();return <Page eyebrow="INTEGRITET" title="Din integritet är viktig"><div className="panel"><strong>{tr("Information under färdigställande","Information being finalized")}</strong><p>{tr("Den fullständiga integritetspolicyn är ännu inte godkänd för publicering. Den här sidan ersätter inte en färdig integritetspolicy.","The full privacy policy has not yet been approved for publication. This page is not a substitute for a complete policy.")}</p></div><h2>{tr("Vilka uppgifter hanteras?","What data is processed?")}</h2><p>Smoke Less kan hantera uppgifter om rökvanor, mål och framsteg. Dessa kan vara hälsorelaterade och behöver skyddas noggrant.</p><h2>{tr("Gästläge och konto","Guest mode and accounts")}</h2><p>Gästuppgifter lagras lokalt på enheten. Vid konto används Firebase Authentication för inloggning och Firestore för synkronisering av bland annat plan, registreringar, röksug och avstämningar. Appen har stöd för inloggning med e-post och Google. Inga molnuppgifter ska blandas mellan olika användarkonton.</p><h2>{tr("Radering och dina val","Deletion and your choices")}</h2><p>Gästhistorik kan raderas lokalt från appen. För konton finns kod för en serverstyrd raderingsprocess som först rensar kända Firestore-samlingar och därefter tar bort inloggningskontot. Funktionen är ännu inte verifierad som driftsatt och får inte betraktas som en aktiv självbetjäningstjänst.</p><p>För frågor eller begäran om radering, kontakta <a href="mailto:contact@wolfyslayer.online">contact@wolfyslayer.online</a>. Skicka inte lösenord eller detaljerad hälsodata via mejl. Vi kan behöva verifiera att du äger kontot innan en begäran hanteras.</p><h2>{tr("Innan lansering","Before launch")}</h2><p>Fullständig information om personuppgiftsansvarig, kontakt, ändamål och rättslig grund, mottagare, lagringstider, rättigheter och radering måste granskas och publiceras. Vi anger inga obekräftade uppgifter här.</p><p>För frågor om integritet kan du kontakta <a href="mailto:contact@wolfyslayer.online">contact@wolfyslayer.online</a> eller läsa <Link to="/support">supportinformationen</Link>. Denna sida är ännu inte en fullständig integritetspolicy.</p></Page>}
