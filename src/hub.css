@@ -87,3 +87,5 @@
 .wolf-hub:not(.hub-theme-light) .hub-card.hub-shadow:hover{border-color:#8b35f5}
 .wolf-hub .wolf-drawer-top b,.wolf-hub .wolf-drawer-link:not(.active){color:var(--hub-platinum)}
 .wolf-hub .wolf-drawer-top,.wolf-hub .wolf-drawer-foot{border-color:#414955}
+
+.wolf-hub img.hub-card-icon{border-radius:16px}
