@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { clearAppFeedbackContext, getAppFeedbackContext } from './appFeedbackContext'
 import { useSiteLocale } from '../SiteLocale'
 import {
   createReport, listReports, readReportDetails, reportPageSize, screenshotDownload,
@@ -16,6 +17,10 @@ export default function BetaFeedback({ userId }: { userId: string }) {
   const [kind, setKind] = useState<ReportKind>('bug')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [deviceInfo, setDeviceInfo] = useState(getAppFeedbackContext)
+  const [includeDevice, setIncludeDevice] = useState(false)
+  const deviceSuffix = includeDevice && deviceInfo ? '\n\n' + tr('Enhetsuppgifter', 'Device information') + ': ' + deviceInfo : ''
+  const descriptionLimit = 5000 - deviceSuffix.length
   const [file, setFile] = useState<File | null>(null)
   const [fileInputKey, setFileInputKey] = useState(0)
   const [draftId, setDraftId] = useState<string | null>(null)
@@ -61,7 +66,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting || pendingUpload || !title.trim() || !description.trim()) return
+    if (submitting || pendingUpload || !title.trim() || !description.trim() || description.length > descriptionLimit) return
     if (file && !validScreenshot(file)) {
       setSubmitStatus('invalidFile')
       return
@@ -71,7 +76,10 @@ export default function BetaFeedback({ userId }: { userId: string }) {
     setSubmitting(true)
     setSubmitStatus('ready')
     try {
-      await createReport(reportId, kind, title, description)
+      await createReport(reportId, kind, title, description.trim() + deviceSuffix)
+      clearAppFeedbackContext()
+      setDeviceInfo('')
+      setIncludeDevice(false)
       setDraftId(null)
       setTitle('')
       setDescription('')
@@ -117,16 +125,26 @@ export default function BetaFeedback({ userId }: { userId: string }) {
         }} />
       </label>
       <label>{tr('Beskrivning', 'Description')}
-        <textarea disabled={submitting} required maxLength={5000} rows={5} value={description} onChange={event => {
+        <textarea disabled={submitting} required maxLength={descriptionLimit} rows={5} value={description} onChange={event => {
           setDescription(event.currentTarget.value)
           setDraftId(null)
         }} />
       </label>
+      {deviceInfo && <div>
+        <label><input type="checkbox" checked={includeDevice} disabled={submitting} onChange={event => {
+          setIncludeDevice(event.currentTarget.checked)
+          setDraftId(null)
+        }} /> {tr('Bifoga enhetsuppgifter från appen', 'Include device information from the app')}</label>
+        <p>{deviceInfo}</p>
+        {description.length > descriptionLimit && <p role="alert">
+          {tr('Korta beskrivningen eller avmarkera enhetsuppgifterna.', 'Shorten the description or uncheck device information.')}
+        </p>}
+      </div>}
       <label>{tr('Skärmbild (valfritt, högst 5 MB)', 'Screenshot (optional, up to 5 MB)')}
         <input disabled={submitting} key={fileInputKey} type="file" accept="image/png,image/jpeg,image/webp"
           onChange={event => setFile(event.currentTarget.files?.[0] ?? null)} />
       </label>
-      <button className="wolf-beta-button" disabled={submitting || !!pendingUpload} type="submit">
+      <button className="wolf-beta-button" disabled={submitting || !!pendingUpload || description.length > descriptionLimit} type="submit">
         {submitting ? tr('Skickar…', 'Submitting…') : tr('Skicka rapport', 'Submit report')}
       </button>
     </form>
