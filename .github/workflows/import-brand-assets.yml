@@ -1,0 +1,76 @@
+name: Import website brand assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [incoming/wolfyslayer-brand-v2.zip]
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: website-brand-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check incoming archive
+        id: archive
+        run: |
+          if test -f incoming/wolfyslayer-brand-v2.zip; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate and extract all 36 assets
+        if: steps.archive.outputs.present == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          projects = {'wolfyslayer','smoke-less','vape-calculator','shadowslayers'}
+          names = {'favicon.ico','favicon-48.png','favicon-96.png','apple-touch-icon.png','icon-192.png','icon-512.png','logo.webp','logo-transparent.webp','og-image.jpg'}
+          expected = {f'{p}/{n}' for p in projects for n in names}
+          archive = Path('incoming/wolfyslayer-brand-v2.zip')
+          with zipfile.ZipFile(archive) as z:
+              entries = [i for i in z.infolist() if not i.is_dir()]
+              if len(entries) != 36 or {i.filename for i in entries} != expected:
+                  raise SystemExit('Unexpected ZIP contents')
+              for i in entries:
+                  if not 0 < i.file_size <= 5_000_000:
+                      raise SystemExit('Invalid asset size')
+                  data = z.read(i)
+                  suffix = Path(i.filename).suffix
+                  valid = {'.png': data.startswith(b'\x89PNG\r\n\x1a\n'), '.jpg': data.startswith(b'\xff\xd8'), '.ico': data.startswith(b'\x00\x00\x01\x00'), '.webp': data.startswith(b'RIFF') and data[8:12] == b'WEBP'}
+                  if not valid[suffix]:
+                      raise SystemExit('Invalid image signature: ' + i.filename)
+                  dest = Path('public/assets/brand') / i.filename
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(data)
+          # Switch only navigation references; project cards retain logo.webp.
+          for name in ['src/SiteNavigation.tsx','apps/vape-calculator/src/components/Navigation.jsx','public/shadow-slayers/index.html','scripts/site-beta-integration.test.mjs']:
+              path = Path(name)
+              source = path.read_text()
+              if '/logo.webp' not in source:
+                  raise SystemExit('Missing navigation reference: ' + name)
+              path.write_text(source.replace('/logo.webp','/logo-transparent.webp'))
+          path = Path('scripts/bundle-multi-site.mjs')
+          source = path.read_text()
+          path.write_text(source.replace("'logo.webp','og-image.jpg'", "'logo.webp','logo-transparent.webp','og-image.jpg'").replace('all 32 brand assets','all 36 brand assets'))
+          archive.unlink()
+          print('Imported 36 assets')
+          PY
+      - name: Open asset import pull request
+        if: steps.archive.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="assets/brand-import-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git add public/assets/brand incoming/wolfyslayer-brand-v2.zip src/SiteNavigation.tsx apps/vape-calculator/src/components/Navigation.jsx public/shadow-slayers/index.html scripts/site-beta-integration.test.mjs scripts/bundle-multi-site.mjs
+          git commit -m "Import approved project brand assets"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Import approved website brand assets" --body "Imports 36 validated images and removes the incoming ZIP. Switches navigation to transparent logos in the same PR; CI and visual verification required."

@@ -98,7 +98,7 @@ export function Navigation({ page, navigate, lang, changeLang, theme, changeThem
       <div className="topbar-start">
         <button ref={triggerRef} className="icon-button hamburger" type="button" aria-label={t("menu")} aria-expanded={menuOpen} aria-controls="main-drawer" onClick={() => setMenuOpen(value => !value)}><Menu size={23}/></button>
         <button className="brand-link" type="button" onClick={() => choose("home")} aria-label="VapeCalc">
-          <span className="brand-symbol"><FlaskConical size={22} /></span><span>Vape<span className="brand-accent">Calc</span><small>{t("brandTag")}</small></span>
+          <img className="brand-symbol" src="/assets/brand/vape-calculator/logo-transparent.webp" alt="" width={42} height={42} style={{objectFit:"contain",flexShrink:0}}/><span>Vape<span className="brand-accent">Calc</span><small>{t("brandTag")}</small></span>
         </button>
       </div>
       <div className="topbar-controls">
@@ -109,7 +109,7 @@ export function Navigation({ page, navigate, lang, changeLang, theme, changeThem
     <div className={"drawer-overlay " + (menuOpen ? "is-open" : "")} onClick={() => setMenuOpen(false)} aria-hidden="true" />
     <aside ref={menuRef} id="main-drawer" className={"navigation-drawer " + (menuOpen ? "is-open" : "")} aria-label={t("menu")} aria-hidden={!menuOpen} inert={!menuOpen ? true : undefined}>
       <div className="drawer-heading">
-        <span className="brand-compact"><span className="brand-symbol"><FlaskConical size={19} /></span><b>Vape<span className="brand-accent">Calc</span></b></span>
+        <span className="brand-compact"><img className="brand-symbol" src="/assets/brand/vape-calculator/logo-transparent.webp" alt="" width={42} height={42} style={{objectFit:"contain",flexShrink:0}}/><b>Vape<span className="brand-accent">Calc</span></b></span>
         <button type="button" className="icon-button drawer-close" onClick={() => setMenuOpen(false)} aria-label={t("closeMenu")}><X size={21}/></button>
       </div>
       <nav aria-label={t("menu")} className="drawer-links">
