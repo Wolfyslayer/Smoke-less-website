@@ -47,11 +47,11 @@ jobs:
                   dest = Path('public/assets/brand') / i.filename
                   dest.parent.mkdir(parents=True, exist_ok=True)
                   dest.write_bytes(data)
-          # Switch only navigation references; project cards retain logo.webp.
+          # Allow repeated imports after navigation has already migrated.
           for name in ['src/SiteNavigation.tsx','apps/vape-calculator/src/components/Navigation.jsx','public/shadow-slayers/index.html','scripts/site-beta-integration.test.mjs']:
               path = Path(name)
               source = path.read_text()
-              if '/logo.webp' not in source:
+              if '/logo.webp' not in source and '/logo-transparent.webp' not in source:
                   raise SystemExit('Missing navigation reference: ' + name)
               path.write_text(source.replace('/logo.webp','/logo-transparent.webp'))
           path = Path('scripts/bundle-multi-site.mjs')
@@ -73,4 +73,4 @@ jobs:
           git add public/assets/brand incoming/wolfyslayer-brand-v2.zip src/SiteNavigation.tsx apps/vape-calculator/src/components/Navigation.jsx public/shadow-slayers/index.html scripts/site-beta-integration.test.mjs scripts/bundle-multi-site.mjs
           git commit -m "Import approved project brand assets"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Import approved website brand assets" --body "Imports 36 validated images and removes the incoming ZIP. Switches navigation to transparent logos in the same PR; CI and visual verification required."
+          gh pr create --base main --head "$branch" --title "Import approved website brand assets" --body "Imports 36 validated images and removes the incoming ZIP. Preserves transparent navigation and project cards; CI and visual verification required."
