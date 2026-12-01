@@ -17,6 +17,7 @@ done
   cat <<'SQL'
 create role anon;
 create role authenticated;
+create role service_role;
 create schema auth;
 grant usage on schema auth to authenticated;
 create table auth.users (id uuid primary key);
@@ -29,5 +30,7 @@ SQL
   cat supabase/migrations/202611170002_release_lock.sql
   cat supabase/migrations/202611300003_beta_feedback.sql
   cat supabase/migrations/202611300004_beta_report_review.sql
+  cat supabase/migrations/202612010001_beta_admin_push.sql
   cat supabase/tests/beta_feedback.sql
+  cat supabase/tests/beta_admin_push.sql
 } | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 -q
