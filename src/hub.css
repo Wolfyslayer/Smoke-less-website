@@ -1,3 +1,4 @@
+@import './ui-geometry.css';
 /* Isolated styles for the project selector on wolfyslayer.online/ */
 .wolf-hub{--hub-bg:#0d1116;--hub-fg:#f5f5f5;--hub-muted:#a5aebc;--hub-card:#1a2029;--hub-line:#303640;--hub-top:#11171e;min-height:100vh;background:var(--hub-bg);color:var(--hub-fg);font-family:'DM Sans',system-ui,sans-serif}
 .wolf-hub.hub-theme-light{--hub-bg:#f5f6f8;--hub-fg:#151b24;--hub-muted:#536274;--hub-card:#fff;--hub-line:#dce2e8;--hub-top:#fff}
@@ -89,3 +90,14 @@
 .wolf-hub .wolf-drawer-top,.wolf-hub .wolf-drawer-foot{border-color:#414955}
 
 @media(max-width:760px){.wolf-hub img.hub-card-icon{width:80px;height:80px}}
+
+/* Compact project cards retain their original artwork and accent colors. */
+.wolf-hub .hub-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-3)}
+.wolf-hub .hub-card{min-height:280px;padding:var(--ui-space-4);border-radius:var(--ui-radius-card)}
+.wolf-hub .hub-card-copy{margin:var(--ui-space-3) 0}
+.wolf-hub .hub-card h3{font-size:clamp(22px,2.4vw,30px)}
+.wolf-hub .hub-card-bottom{padding-top:var(--ui-space-3)}
+.wolf-hub .hub-hero{margin:56px auto 64px}
+.wolf-hub .hub-theme-button{min-height:var(--ui-touch)}
+@media(max-width:960px){.wolf-hub .hub-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.wolf-hub .hub-card-grid{grid-template-columns:1fr;gap:12px}.wolf-hub .hub-card{min-height:0;padding:16px}.wolf-hub img.hub-card-icon{width:56px;height:56px}.wolf-hub .hub-hero{margin:36px auto 48px}.wolf-hub .hub-card-copy{margin:12px 0}.wolf-hub .hub-card-bottom{padding-top:12px}}
