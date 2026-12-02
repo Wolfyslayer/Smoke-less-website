@@ -34,6 +34,25 @@ begin
 end;
 $$;
 
+do $$
+declare job record;
+begin
+  update public.beta_consumer_push_devices set quiet_start=0,quiet_end=0;
+  if exists (select 1 from public.claim_beta_consumer_push()) then raise exception 'Quiet hours ignored'; end if;
+  update public.beta_consumer_push_devices set quiet_start=null,quiet_end=null;
+  select * into strict job from public.claim_beta_consumer_push();
+  if exists (select 1 from public.claim_beta_consumer_push()) then raise exception 'Concurrent claim duplicated a job'; end if;
+  perform public.finish_beta_consumer_push(job.update_id,job.tester,job.installation,job.claim_id,job.token,'receipt','expo-test-ticket');
+  update public.beta_consumer_push_devices set expo_token='ExpoPushToken[replacement]' where installation_id=job.installation;
+  update public.beta_consumer_push_outbox set next_attempt_at=now();
+  select * into strict job from public.claim_beta_consumer_push();
+  if job.token<>'ExpoPushToken[rotated]' then raise exception 'Receipt lost original token identity'; end if;
+  perform public.finish_beta_consumer_push(job.update_id,job.tester,job.installation,job.claim_id,job.token,'invalid_device');
+  if not exists (select 1 from public.beta_consumer_push_devices where expo_token='ExpoPushToken[replacement]') then
+    raise exception 'An old receipt removed the replacement token';
+  end if;
+end $$;
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000002',true);
 select public.remove_beta_consumer_push('b1000000-0000-4000-8000-000000000001');
