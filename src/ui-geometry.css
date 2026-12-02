@@ -1,0 +1,2 @@
+/* Shared geometry only: project palettes remain owned by existing themes. */
+:root{--ui-space-1:8px;--ui-space-2:12px;--ui-space-3:16px;--ui-space-4:24px;--ui-radius-control:12px;--ui-radius-card:18px;--ui-touch:44px}
