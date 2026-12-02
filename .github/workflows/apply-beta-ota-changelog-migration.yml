@@ -1,6 +1,11 @@
 name: Apply beta OTA changelog migration
 on:
   workflow_dispatch:
+    inputs:
+      consumer_push:
+        description: Include the exact OTA and consumer push migrations
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +23,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Apply and verify the OTA changelog schema
+      - if: ${{ !inputs.consumer_push }}
+        name: Apply and verify the OTA changelog schema
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
@@ -39,3 +45,32 @@ jobs:
             exit 1
           fi
           query "$schema_query" | jq -e '.[0] | .updates_table == true and .changelog_view == true'
+      - if: inputs.consumer_push
+        name: Apply only the exact OTA and consumer push migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          endpoint='https://api.supabase.com/v1/projects/twbwxvtazortlxzxdvtt/database/query'
+          query() {
+            jq -n --arg query "$1" '{query: $query}' |
+              curl --fail-with-body --silent --show-error --max-time 60 \
+                --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                --header 'Content-Type: application/json' --data-binary @- "$endpoint"
+          }
+          apply() {
+            local migration="$1" condition="$2" result installed
+            result="$(query "select $condition as installed")"
+            installed="$(jq -er 'if length == 1 and (.[0].installed | type) == "boolean" then .[0].installed | tostring else error("Invalid schema response") end' <<<"$result")"
+            if [[ "$installed" == 'false' ]]; then
+              query "$(cat "supabase/migrations/$migration")" >/dev/null
+            fi
+            query "select $condition as installed" | jq -e '.[0].installed == true' >/dev/null
+            echo "Verified $migration"
+          }
+          apply 202612020003_private_beta_ota_changelog.sql "to_regclass('public.beta_ota_changelog') is not null"
+          apply 202612020004_exact_android_ota_changelog.sql "to_regclass('public.beta_android_ota_changelog') is not null"
+          apply 202612020005_consumer_preview_push.sql "to_regclass('public.beta_consumer_push_outbox') is not null"
+          apply 202612020006_consumer_preview_push_delivery.sql "to_regprocedure('public.claim_beta_consumer_push()') is not null"
+          apply 202612020007_consumer_preview_push_revocation.sql "to_regprocedure('public.revoke_beta_consumer_push(uuid,uuid)') is not null"
+          apply 202612020008_consumer_preview_push_registration.sql "to_regprocedure('public.refresh_beta_consumer_push(uuid,uuid,text,smallint,smallint,text,text)') is not null"
