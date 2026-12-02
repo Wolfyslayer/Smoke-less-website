@@ -98,3 +98,21 @@ PNG, JPEG och WebP stöds upp till 5 MiB. Varje rapport har en skärmbild på `r
 ## Pushnotiser till adminappen
 
 Migration `202612010001_beta_admin_push.sql` kopplar pushenheter till befintliga administratörsroller och köar en leverans per registrerad enhet vid en ny betaansökan eller rapport. Edge Function `beta-admin-push` skickar via Expo och följer upp kvittenser. Den behöver `EXPO_ACCESS_TOKEN` samt `ADMIN_PUSH_WORKER_KEY` i Supabase. Schemalägg ett POST-anrop med bearern hämtad från Vault efter godkänd produktionsmigrering och driftsättning. Androids Expo- och FCM-konfiguration dokumenteras i adminrepots `docs/PUSH_SETUP.md`.
+
+## OTA och versionshistorik
+
+Kör `202612020002_private_beta_ota_changelog.sql` i webbens Supabase-projekt.
+Webbplatsens versionshistorik läser de senaste OTA-anteckningarna från
+`beta_ota_changelog`. Anteckningarna är offentliga.
+
+Kör **Publish private beta OTA** i app-repot från `main`. Ange
+versionsanteckningar. Lämna `publish` av första gången för att jämföra
+fas 32-branchens runtime med den aktiva, signerade R2-APK:n utan att
+publicera. Om de matchar kan en ny körning med `publish` aktiverad skicka
+uppdateringen till Android på EAS-kanalen `preview`. Efter lyckad
+publicering registreras anteckningarna i Supabase. Inga nya secrets behövs.
+
+Vid runtime-skillnad krävs en ny privat beta-APK. Om EAS lyckas men
+Supabase-inlägget misslyckas är EAS-uppdateringen fortfarande publicerad.
+Använd grupp-ID:t i loggen för att verifiera publiceringen innan du
+försöker igen.
