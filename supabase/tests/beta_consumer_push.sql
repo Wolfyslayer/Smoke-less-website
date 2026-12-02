@@ -68,4 +68,27 @@ reset role;
 do $$ begin
   if exists (select 1 from public.beta_consumer_push_outbox) then raise exception 'Unsubscribe left queued alerts'; end if;
 end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
+select set_config('test.push.old_key',public.save_beta_consumer_push(
+ 'b1000000-0000-4000-8000-000000000001','ExpoPushToken[first]',repeat('a',40),'Europe/Stockholm')::text,true);
+select set_config('test.push.new_key',public.save_beta_consumer_push(
+ 'b1000000-0000-4000-8000-000000000001','ExpoPushToken[latest]',repeat('a',40),'Europe/Stockholm')::text,true);
+set local role anon;
+select public.revoke_beta_consumer_push('b1000000-0000-4000-8000-000000000001',current_setting('test.push.old_key')::uuid);
+reset role;
+do $$ begin
+  if not exists (select 1 from public.beta_consumer_push_devices where expo_token='ExpoPushToken[latest]') then
+    raise exception 'An obsolete revocation key removed the new subscription';
+  end if;
+end $$;
+set local role anon;
+select public.revoke_beta_consumer_push('b1000000-0000-4000-8000-000000000001',current_setting('test.push.new_key')::uuid);
+select public.revoke_beta_consumer_push('b1000000-0000-4000-8000-000000000001',current_setting('test.push.new_key')::uuid);
+reset role;
+do $$ begin
+  if exists (select 1 from public.beta_consumer_push_devices where expo_token='ExpoPushToken[latest]') then
+    raise exception 'The current revocation key left the subscription active';
+  end if;
+end $$;
 rollback;
