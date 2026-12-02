@@ -1,0 +1,41 @@
+name: Apply beta OTA changelog migration
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-beta-ota-changelog-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply and verify the OTA changelog schema
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          endpoint='https://api.supabase.com/v1/projects/twbwxvtazortlxzxdvtt/database/query'
+          query() {
+            jq -n --arg query "$1" '{query: $query}' |
+              curl --fail-with-body --silent --show-error --max-time 60 \
+                --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                --header 'Content-Type: application/json' --data-binary @- "$endpoint"
+          }
+          schema_query="select to_regclass('public.beta_ota_updates') is not null as updates_table, to_regclass('public.beta_ota_changelog') is not null as changelog_view"
+          before="$(query "$schema_query")"
+          if jq -e '.[0] | .updates_table == false and .changelog_view == false' <<<"$before" >/dev/null; then
+            query "$(cat supabase/migrations/202612020002_private_beta_ota_changelog.sql)" >/dev/null
+          elif ! jq -e '.[0] | .updates_table == true and .changelog_view == true' <<<"$before" >/dev/null; then
+            echo "::error::The OTA schema is incomplete; inspect the database before retrying."
+            exit 1
+          fi
+          query "$schema_query" | jq -e '.[0] | .updates_table == true and .changelog_view == true'
