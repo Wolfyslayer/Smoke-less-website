@@ -33,7 +33,7 @@ jobs:
           schema_query="select to_regclass('public.beta_ota_updates') is not null as updates_table, to_regclass('public.beta_ota_changelog') is not null as changelog_view"
           before="$(query "$schema_query")"
           if jq -e '.[0] | .updates_table == false and .changelog_view == false' <<<"$before" >/dev/null; then
-            query "$(cat supabase/migrations/202612020002_private_beta_ota_changelog.sql)" >/dev/null
+            query "$(cat supabase/migrations/202612020003_private_beta_ota_changelog.sql)" >/dev/null
           elif ! jq -e '.[0] | .updates_table == true and .changelog_view == true' <<<"$before" >/dev/null; then
             echo "::error::The OTA schema is incomplete; inspect the database before retrying."
             exit 1

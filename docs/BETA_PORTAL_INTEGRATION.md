@@ -101,7 +101,7 @@ Migration `202612010001_beta_admin_push.sql` kopplar pushenheter till befintliga
 
 ## OTA och versionshistorik
 
-Kör `202612020002_private_beta_ota_changelog.sql` i webbens Supabase-projekt.
+Kör `202612020003_private_beta_ota_changelog.sql` i webbens Supabase-projekt.
 Webbplatsens versionshistorik läser de senaste OTA-anteckningarna från
 `beta_ota_changelog`. Anteckningarna är offentliga.
 
