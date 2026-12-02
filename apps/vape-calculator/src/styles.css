@@ -205,3 +205,22 @@ img.brand-symbol,.brand-compact img.brand-symbol{display:block;width:48px;height
 @media(max-width:600px){img.brand-symbol,.brand-compact img.brand-symbol{width:40px;height:40px}}
 
 img.brand-symbol,.brand-compact img.brand-symbol{border-radius:12px}
+
+/* Site-wide geometry, preserving both existing theme palettes. */
+.app-shell .panel,.app-shell .saved-card,.app-shell .tool-card,.app-shell .hero-demo{border-radius:18px}
+.app-shell .panel,.app-shell .saved-card{padding:24px}
+.app-shell .panel-heading{margin-bottom:20px}
+.app-shell .workspace-grid,.app-shell .editor-column,.app-shell .result-column{gap:16px}
+.app-shell .fields-grid{gap:16px}
+.app-shell .field-box,.app-shell .btn,.app-shell .metric{border-radius:12px}
+.app-shell .icon-button,.app-shell .vape-account-link,.app-shell .vape-lang-trigger{min-height:44px;min-width:44px}
+.app-shell .drawer-item{min-height:44px;font-weight:600}
+.app-shell .drawer-links{gap:4px;margin-top:16px}
+.app-shell .drawer-heading{padding-bottom:16px}
+.app-shell .mini-action,.app-shell .pill-button,.app-shell .mode-switch button{min-height:44px}
+.app-shell .tool-card{min-height:210px;padding:20px}
+.app-shell .tool-icon{width:44px;height:44px;border-radius:12px}
+.app-shell .tool-card h3{margin-top:16px}
+.vape-language-panel{border-radius:18px;padding:24px}
+.vape-language-choices button{min-height:60px;border-radius:12px}
+@media(max-width:600px){.app-shell .panel,.app-shell .saved-card,.app-shell .tool-card{padding:16px}.app-shell .tool-card{min-height:0}.app-shell .main-content{padding-top:28px}.app-shell .page-heading{margin-bottom:24px}.app-shell .home-hero{margin-bottom:40px}.app-shell .empty-state{padding:40px 16px}.app-shell .result-panel .hero-number{font-size:clamp(36px,12vw,58px)}}
