@@ -17,7 +17,10 @@ done
   cat <<'SQL'
 create role anon;
 create role authenticated;
-create role service_role;
+create role service_role bypassrls;
+create schema storage;
+create table storage.buckets (id text primary key, name text, public boolean, allowed_mime_types text[]);
+create table storage.objects (bucket_id text);
 create schema auth;
 grant usage on schema auth to authenticated;
 create table auth.users (id uuid primary key);
@@ -28,9 +31,13 @@ $$;
 SQL
   cat supabase/migrations/202611170001_beta_portal.sql
   cat supabase/migrations/202611170002_release_lock.sql
+  cat supabase/migrations/202611300001_private_beta_apk.sql
+  cat supabase/migrations/202611300002_private_beta_r2.sql
   cat supabase/migrations/202611300003_beta_feedback.sql
   cat supabase/migrations/202611300004_beta_report_review.sql
   cat supabase/migrations/202612010001_beta_admin_push.sql
+  cat supabase/migrations/202612020001_beta_release_admin_controls.sql
   cat supabase/tests/beta_feedback.sql
   cat supabase/tests/beta_admin_push.sql
+  cat supabase/tests/beta_release_admin_controls.sql
 } | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 -q
