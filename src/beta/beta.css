@@ -34,3 +34,17 @@
 .wolf-beta-report-form .wolf-beta-button{justify-self:start}
 .wolf-beta-report-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .wolf-beta-entry summary{cursor:pointer;overflow-wrap:anywhere}
+
+/* Shared geometry for beta and admin, retaining existing security and palette. */
+.wolf-beta-main{padding-top:36px}
+.wolf-beta-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:20px}
+.wolf-beta-panel,.wolf-beta-account{border-radius:var(--ui-radius-card,18px);padding:24px;margin-block:16px}
+.wolf-beta-panel h2,.wolf-beta-account h2{line-height:1.3;margin:0 0 12px}
+.wolf-beta-panel h3{margin:24px 0 12px}
+.wolf-beta-entry{padding:16px;margin-block:10px;border:1px solid #2f5141;border-radius:12px}
+.wolf-beta-actions{gap:8px}
+.wolf-beta-actions button,.wolf-beta-button,.wolf-beta-report-form :is(input,select,textarea){border-radius:var(--ui-radius-control,12px);min-height:44px}
+.wolf-beta-entry summary{min-height:44px;padding-block:10px}
+.wolf-beta-report-form{gap:16px}
+.wolf-beta-error{overflow-wrap:anywhere}
+@media(max-width:540px){.wolf-beta-main{padding:24px 16px 60px}.wolf-beta-panel,.wolf-beta-account{padding:16px}.wolf-beta-entry{padding:12px}.wolf-beta-actions button,.wolf-beta-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.wolf-beta-main h1{font-size:clamp(28px,8vw,40px)}}
