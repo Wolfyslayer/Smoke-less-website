@@ -1,0 +1,52 @@
+begin;
+insert into auth.users(id) values ('a1000000-0000-4000-8000-000000000001'),('a1000000-0000-4000-8000-000000000002');
+insert into public.beta_applications(user_id,status) values
+ ('a1000000-0000-4000-8000-000000000001','approved'),('a1000000-0000-4000-8000-000000000002','pending');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000002',true);
+do $$
+begin
+  perform public.save_beta_consumer_push('b1000000-0000-4000-8000-000000000001','ExpoPushToken[pending]',repeat('a',40),'Europe/Stockholm');
+  raise exception 'Pending tester could subscribe';
+exception when insufficient_privilege then null;
+end;
+$$;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
+select public.save_beta_consumer_push('b1000000-0000-4000-8000-000000000001','ExpoPushToken[original]',repeat('a',40),'Europe/Stockholm');
+select public.save_beta_consumer_push('b1000000-0000-4000-8000-000000000001','ExpoPushToken[rotated]',repeat('a',40),'Europe/Stockholm',22::smallint,7::smallint);
+select public.save_beta_consumer_push('b1000000-0000-4000-8000-000000000002','ExpoPushToken[incompatible]',repeat('b',40),'Europe/Stockholm');
+reset role;
+
+insert into public.beta_ota_updates(eas_group_id,source_commit,runtime,apk_build,version,notes,published_at,android_update_id) values
+ ('c1000000-0000-4000-8000-000000000001',repeat('c',40),repeat('a',40),1,'1.0.0','Exact',now(),'d1000000-0000-4000-8000-000000000001'),
+ ('c1000000-0000-4000-8000-000000000002',repeat('d',40),repeat('a',40),1,'1.0.0','Legacy',now(),null);
+do $$
+begin
+  if has_table_privilege('authenticated','public.beta_consumer_push_devices','select')
+     or has_table_privilege('anon','public.beta_consumer_push_outbox','select') then
+    raise exception 'Device data exposed to clients';
+  end if;
+  if (select count(*) from public.beta_consumer_push_outbox) <> 1 or not exists (
+    select 1 from public.beta_consumer_push_outbox o join public.beta_consumer_push_devices d using(user_id,installation_id)
+    where d.expo_token='ExpoPushToken[rotated]' and d.quiet_start=22 and d.quiet_end=7
+  ) then raise exception 'Expected exactly one compatible, current subscription'; end if;
+end;
+$$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000002',true);
+select public.remove_beta_consumer_push('b1000000-0000-4000-8000-000000000001');
+reset role;
+do $$ begin
+  if (select count(*) from public.beta_consumer_push_outbox) <> 1 then raise exception 'Another account removed the subscription'; end if;
+end $$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','a1000000-0000-4000-8000-000000000001',true);
+select public.remove_beta_consumer_push('b1000000-0000-4000-8000-000000000001');
+reset role;
+do $$ begin
+  if exists (select 1 from public.beta_consumer_push_outbox) then raise exception 'Unsubscribe left queued alerts'; end if;
+end $$;
+rollback;
