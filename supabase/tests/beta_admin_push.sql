@@ -76,3 +76,25 @@ begin
     raise exception 'Unregistered installation retained';
   end if;
 end $$;
+
+-- Exercise the application trigger through the same authenticated insert as the website.
+insert into auth.users(id) values ('00000000-0000-0000-0000-000000000005');
+update public.beta_settings set mode = 'beta' where singleton;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', false);
+select public.register_beta_admin_push('10000000-0000-0000-0000-000000000010', 'ExpoPushToken[abc123]');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000005', false);
+insert into public.beta_applications(user_id) values ('00000000-0000-0000-0000-000000000005');
+reset role;
+set role service_role;
+do $$
+declare
+  job record;
+begin
+  select * into job from public.claim_beta_admin_push(10);
+  if not found or job.kind <> 'application' or job.report_id is not null or
+     job.token <> 'ExpoPushToken[abc123]' then
+    raise exception 'New application did not queue the expected admin notification';
+  end if;
+end $$;
+reset role;
