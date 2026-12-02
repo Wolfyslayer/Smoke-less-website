@@ -21,3 +21,11 @@ Keep current hub black/silver/blue, Smoke Less green/teal, Vape Calculator orang
 - [ ] npm run verify and required CI; verify built route paths, assets, metadata and links. No production deployment until owner approval under existing workflow.
 
 Do not change authentication, RLS, calculator logic, release workflows, API contracts, private APK/OTA distribution or SEO URLs solely for styling. No new paid service. Coordinate backend work with consumer/admin app PRs; keep this design PR isolated. Update checklist with evidence, CI and remaining manual tests. Start implementation only after owner approves scope or asks to proceed.
+
+## Implementation checkpoint
+- Shared geometry, hub/navigation, Smoke Less, account, Vape Calculator, ShadowSlayers landing and beta/admin CSS implemented through 022b5efb8c7953f5c5c03cf4428a62382c88fc69.
+- Build workflow passed: https://github.com/Wolfyslayer/Smoke-less-website/actions/runs/46864738191. PR #57 mergeable and draft at inspection.
+- Seven of eight broad work areas have initial styling changes; this is not acceptance of the ten scope criteria above.
+- Dashboard is bundled separately; public/shadow-slayers/dashboard/index.html is not a tracked source at this branch. Coordinate changes in Wolfyslayer/ShadowSlayers-Bot, not generated output. Legal pages and all route-level visual checks remain unverified.
+- Before/after screenshots, actual browser rendering, keyboard/zoom, both supported themes and locales, authenticated beta/admin states remain pending. No production deployment or backend changes performed by this design work.
+- Visual acceptance matrix: check hub, Smoke Less home/download/support/privacy/changelog, beta/admin/account, recovery/confirmation, Vape overview/calculators/DIY/recipes/guide/account, ShadowSlayers landing/legal/dashboard at 360, 390, 768 and 1440 CSS px; check navigation, wrapping, focus, contrast, overflow, reduced motion and unchanged functional behavior. Use authorized test accounts only; no production writes for visual QA.
