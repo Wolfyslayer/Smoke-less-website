@@ -48,3 +48,28 @@
 .wolf-beta-report-form{gap:16px}
 .wolf-beta-error{overflow-wrap:anywhere}
 @media(max-width:540px){.wolf-beta-main{padding:24px 16px 60px}.wolf-beta-panel,.wolf-beta-account{padding:16px}.wolf-beta-entry{padding:12px}.wolf-beta-actions button,.wolf-beta-button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.wolf-beta-main h1{font-size:clamp(28px,8vw,40px)}}
+
+/* V2 portal: scoped Smoke Less surfaces; no changes to access or mutations. */
+.wolf-beta{background:#00151b;color:#f2fcf9}
+.wolf-beta-main{max-width:1100px;padding-block:28px 64px}
+.wolf-beta-hero{display:flex;align-items:flex-start;gap:20px;padding:24px;border:1px solid #205259;border-radius:18px;background:linear-gradient(120deg,#083e35,#06272d);margin-bottom:20px}
+.wolf-beta-hero-icon{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:16px;background:#35edac18;color:#35edac}
+.wolf-beta-hero .wolf-beta-lead{margin:0;color:#b4d0d1}
+.wolf-beta-kicker,.wolf-beta-back,.wolf-beta-inline{color:#35edac}
+.wolf-beta .wolf-beta-panel{background:#06272d;border-color:#205259;color:#f2fcf9}
+.wolf-beta .wolf-beta-panel p{color:#b4d0d1}
+.wolf-beta-heading{display:flex;align-items:center;gap:10px}
+.wolf-beta-heading svg,.wolf-beta-artifact>svg,.wolf-beta-lock svg{color:#35edac;flex:none}
+.wolf-beta-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:#00151b;border:1px solid #205259;border-radius:12px}
+.wolf-beta-mode strong{color:#35edac}
+.wolf-beta .wolf-beta-entry{background:#00151b;border-color:#205259}
+.wolf-beta-artifact{display:flex;align-items:center;gap:14px}
+.wolf-beta-artifact strong{font-size:16px}
+.wolf-beta-artifact p{margin:4px 0 0}
+.wolf-beta-lock{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid #205259;border-radius:12px;background:#00151b}
+.wolf-beta .wolf-beta-actions button,.wolf-beta .wolf-beta-button{background:#35edac;border-color:#35edac;color:#00151b}
+.wolf-beta .wolf-beta-actions button:disabled,.wolf-beta .wolf-beta-button:disabled{opacity:.55}
+.wolf-beta .wolf-beta-report-form :is(input,select,textarea){background:#00151b;border-color:#205259;color:#f2fcf9}
+.wolf-beta .wolf-beta-report-form input[type=file]{max-width:100%}
+.wolf-beta .wolf-beta-entry article{border-top:1px solid #205259;padding-block:12px}
+@media(max-width:540px){.wolf-beta-main{padding:20px 16px 48px}.wolf-beta-hero{padding:16px;gap:12px;flex-direction:column}.wolf-beta-hero-icon{width:48px;height:48px}.wolf-beta-mode{flex-wrap:wrap}.wolf-beta-heading{font-size:20px}}

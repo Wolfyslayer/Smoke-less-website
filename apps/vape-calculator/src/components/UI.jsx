@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, Info, ChevronLeft } from "lucide-react";
 
 export const format = (value, digits = 2) =>
   typeof value === "number" && Number.isFinite(value)
@@ -53,6 +53,7 @@ export function Panel({ children, title, subtitle, right, className = "" }) {
 export function PageHeader({ eyebrow, title, description }) {
   return (
     <header className="page-heading">
+      <a className="vape-back" href="#/"><ChevronLeft size={18} aria-hidden="true"/>Vape Calculator</a>
       <span className="eyebrow">{eyebrow}</span>
       <h1>{title}</h1>
       <p>{description}</p>
