@@ -15,7 +15,7 @@ export default function AuthCallbackPage({purpose}:{purpose:'signup'|'recovery'}
   const [resume]=useState(()=>{try{return safeReturnTo(sessionStorage.getItem('wolfyslayer:auth-return-to'))}catch{return null}})
   const [accountHome]=useState(()=>{try{const path=sessionStorage.getItem('wolfyslayer:auth-account-home');return path==='/vape-calculator/account/'||path==='/smoke-less/account/'?path:'/account/'}catch{return '/account/'}})
   const section=accountHome==='/smoke-less/account/'?'smoke':accountHome==='/vape-calculator/account/'?'vape':'hub'
-  const [theme]=useState(()=>{try{return localStorage.getItem("vapecalc:theme")==="light"?"light":"dark"}catch{return "dark"}})
+  const [theme]=useState<"dark"|"light">(()=>{try{return localStorage.getItem("vapecalc:theme")==="light"?"light":"dark"}catch{return "dark"}})
   const verification=useRef<Promise<boolean>|null>(null)
   const [verified,setVerified]=useState(false)
   useEffect(()=>{document.title=tr('Verifiera konto – Wolfyslayer','Verify account – Wolfyslayer');document.documentElement.lang=language},[language,tr])
