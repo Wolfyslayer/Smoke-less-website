@@ -24,6 +24,12 @@ create table storage.objects (bucket_id text);
 create schema auth;
 grant usage on schema auth to authenticated;
 create table auth.users (id uuid primary key);
+create table auth.sessions (
+  id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade, not_after timestamptz
+);
+create function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
@@ -42,4 +48,6 @@ SQL
   cat supabase/tests/beta_release_admin_controls.sql
   cat supabase/migrations/202612020002_beta_admin_inbox_audit.sql
   cat supabase/tests/beta_admin_inbox_audit.sql
+  cat supabase/migrations/202612020003_beta_admin_session_security.sql
+  cat supabase/tests/beta_admin_session_security.sql
 } | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 -q
