@@ -111,27 +111,22 @@ jobs:
               --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$@" "$endpoint"
           }
           template_key='mailer_templates_magic_link_content'
-          suffix='<p>Om du begärde en engångskod i Smoke Less är koden <strong>{{ .Token }}</strong>.</p><p>If you requested a one-time code in Smoke Less, enter <strong>{{ .Token }}</strong>.</p>'
-          default_template='<h2>Magic Link</h2><p>Follow this link to sign in:</p><p><a href="{{ .ConfirmationURL }}">Sign in</a></p>'
-          has_code() {
-            jq -e --arg key "$template_key" '.[$key] // "" | test("\\{\\{[[:space:]]*\\.Token[[:space:]]*\\}\\}")' >/dev/null
+          template="$(cat supabase/templates/magic-link.html)"
+          matches_template() {
+            jq -e --arg key "$template_key" --arg template "$template" '.[$key] == $template' >/dev/null
           }
           current="$(request)"
-          if ! has_code <<<"$current"; then
-            payload="$(jq -ce --arg key "$template_key" --arg default "$default_template" --arg suffix "$suffix" '
-              if has($key) then
-                {($key): ((.[$key] // "") | if length == 0 then $default else . end
-                  | if test("</body>"; "i") then sub("</body>"; $suffix + "</body>"; "i") else . + $suffix end)}
-              else error("Magic Link template setting not found") end
-            ' <<<"$current")"
+          if ! matches_template <<<"$current"; then
+            jq -e --arg key "$template_key" 'has($key)' <<<"$current" >/dev/null
+            payload="$(jq -cn --arg key "$template_key" --arg template "$template" '{($key): $template}')"
             request --request PATCH --header 'Content-Type: application/json' --data-binary "$payload" >/dev/null
           fi
           for attempt in 1 2 3 4 5; do
-            if request | has_code; then
-              echo 'Verified the Magic Link template contains the one-time code'
+            if request | matches_template; then
+              echo 'Verified the complete Magic Link template in Supabase'
               exit 0
             fi
             sleep 3
           done
-          echo '::error::Supabase did not return the code placeholder after the template update.'
+          echo '::error::Supabase did not return the expected full Magic Link template.'
           exit 1
