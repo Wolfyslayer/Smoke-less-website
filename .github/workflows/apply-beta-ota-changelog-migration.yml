@@ -10,6 +10,10 @@ on:
         description: Configure the consumer Preview push Cron job
         type: boolean
         default: false
+      beta_email_code:
+        description: Add an email code to the existing Magic Link template
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - if: ${{ !inputs.consumer_push && !inputs.schedule_consumer_push }}
+      - if: ${{ !inputs.consumer_push && !inputs.schedule_consumer_push && !inputs.beta_email_code }}
         name: Apply and verify the OTA changelog schema
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -49,7 +53,7 @@ jobs:
             exit 1
           fi
           query "$schema_query" | jq -e '.[0] | .updates_table == true and .changelog_view == true'
-      - if: inputs.consumer_push && !inputs.schedule_consumer_push
+      - if: inputs.consumer_push && !inputs.schedule_consumer_push && !inputs.beta_email_code
         name: Apply only the exact OTA and consumer push migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -78,7 +82,7 @@ jobs:
           apply 202612020006_consumer_preview_push_delivery.sql "to_regprocedure('public.claim_beta_consumer_push()') is not null"
           apply 202612020007_consumer_preview_push_revocation.sql "to_regprocedure('public.revoke_beta_consumer_push(uuid,uuid)') is not null"
           apply 202612020008_consumer_preview_push_registration.sql "to_regprocedure('public.refresh_beta_consumer_push(uuid,uuid,text,smallint,smallint,text,text)') is not null"
-      - if: inputs.schedule_consumer_push
+      - if: inputs.schedule_consumer_push && !inputs.beta_email_code
         name: Configure and verify the consumer push Cron job
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -94,3 +98,33 @@ jobs:
           query "$(cat supabase/ops/schedule-consumer-preview-push.sql)" >/dev/null
           query "select count(*) = 1 as ready from cron.job where active and jobname='smokeless-consumer-preview-push' and schedule='* * * * *'" |
             jq -e '.[0].ready == true'
+      - if: inputs.beta_email_code
+        name: Preserve the Magic Link template and verify the email code
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          endpoint='https://api.supabase.com/v1/projects/twbwxvtazortlxzxdvtt/config/auth'
+          request() {
+            curl --fail --silent --show-error --max-time 30 \
+              --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$@" "$endpoint"
+          }
+          template_key='mailer_templates_magic_link_content'
+          suffix='<p>Om du begärde en engångskod i Smoke Less är koden <strong>{{ .Token }}</strong>.</p><p>If you requested a one-time code in Smoke Less, enter <strong>{{ .Token }}</strong>.</p>'
+          default_template='<h2>Magic Link</h2><p>Follow this link to sign in:</p><p><a href="{{ .ConfirmationURL }}">Sign in</a></p>'
+          has_code() {
+            jq -e --arg key "$template_key" '.[$key] // "" | test("\\{\\{[[:space:]]*\\.Token[[:space:]]*\\}\\}")' >/dev/null
+          }
+          current="$(request)"
+          if ! has_code <<<"$current"; then
+            payload="$(jq -ce --arg key "$template_key" --arg default "$default_template" --arg suffix "$suffix" '
+              if has($key) then
+                {($key): ((.[$key] // "") | if length == 0 then $default else . end
+                  | if test("</body>"; "i") then sub("</body>"; $suffix + "</body>"; "i") else . + $suffix end)}
+              else error("Magic Link template setting not found") end
+            ' <<<"$current")"
+            request --request PATCH --header 'Content-Type: application/json' --data-binary "$payload" >/dev/null
+          fi
+          request | has_code
+          echo 'Verified the Magic Link template contains the one-time code'
