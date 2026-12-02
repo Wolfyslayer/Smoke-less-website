@@ -78,3 +78,17 @@
 .wolf-account--vape[data-theme=light] .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .wolf-drawer-language{color:#171b26}
 .wolf-account--vape[data-theme=light] .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .site-language-trigger,.wolf-account--vape[data-theme=light] .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .wolf-icon-btn{background:#f3f4f7;color:#171b26;border-color:#dde1e7}
 .wolf-account--vape[data-theme=light] .wolf-nav-vape~.wolf-nav-shade+.wolf-nav-drawer .wolf-drawer-projects{color:#677184}
+
+
+/* Shared account geometry, independent of the existing project themes. */
+.wolf-account .wolf-auth-card{border-radius:var(--ui-radius-card,18px);padding:24px}
+.wolf-account .wolf-auth-wrap{padding-top:36px}
+.wolf-account .wolf-auth-back{margin-bottom:24px;min-height:44px;display:inline-flex;align-items:center}
+.wolf-account .wolf-auth-heading{margin-bottom:24px}
+.wolf-account .wolf-auth-form{gap:8px;margin-top:20px}
+.wolf-account .wolf-auth-form label{font-weight:600}
+.wolf-account .wolf-auth-form input,.wolf-account .wolf-auth-submit,.wolf-account .wolf-auth-identity{border-radius:var(--ui-radius-control,12px)}
+.wolf-account .wolf-auth-tabs button{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.wolf-account .wolf-auth-submit{font-weight:700}
+.wolf-account .wolf-auth-text-button,.wolf-account .wolf-auth-link{min-height:44px;align-items:center}
+@media(max-width:480px){.wolf-account .wolf-auth-card{padding:16px}.wolf-account .wolf-auth-wrap{padding-top:24px}.wolf-account .wolf-auth-tabs button{padding:8px 4px;font-size:13px}}
