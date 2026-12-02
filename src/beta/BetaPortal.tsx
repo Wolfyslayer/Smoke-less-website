@@ -1,3 +1,4 @@
+import { FlaskConical, ShieldCheck, Users, Package, LockKeyhole } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SiteNavigation } from '../SiteNavigation'
 import { useSiteAuth } from '../auth/SiteAuthProvider'
@@ -88,9 +89,9 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
     <SiteNavigation section="smoke"/>
     <main className="wolf-beta-main" id="beta-main">
       <a className="wolf-beta-back" href="/smoke-less/">{tr('← Till Smoke Less','← Back to Smoke Less')}</a>
-      <span className="wolf-beta-kicker">SMOKE LESS / {adminOnly?'ADMIN':'BETA'}</span>
+      <header className="wolf-beta-hero"><div className="wolf-beta-hero-icon">{adminOnly?<ShieldCheck size={32}/>:<FlaskConical size={32}/>}</div><div><span className="wolf-beta-kicker">SMOKE LESS / {adminOnly?'ADMIN':'BETA'}</span>
       <h1>{adminOnly?tr('Administration','Administration'):tr('Betaprogrammet','Beta programme')}</h1>
-      <p className="wolf-beta-lead">{adminOnly?tr('Hantera betatestare och portalens åtkomst. Alla ändringar verifieras i Supabase.','Manage testers and portal access. Every change is checked in Supabase.'):tr('Testa Smoke Less före lansering. Deltagande kräver uttryckligt godkännande.','Test Smoke Less before release. Participation requires explicit approval.')}</p>
+      <p className="wolf-beta-lead">{adminOnly?tr('Hantera betatestare och portalens åtkomst. Alla ändringar verifieras i Supabase.','Manage testers and portal access. Every change is checked in Supabase.'):tr('Testa Smoke Less före lansering. Deltagande kräver uttryckligt godkännande.','Test Smoke Less before release. Participation requires explicit approval.')}</p></div></header>
       {loading?<section className="wolf-beta-panel"><p role="status">{tr('Kontrollerar behörigheter…','Checking permissions…')}</p></section>:
        !user?<section className="wolf-beta-panel">
          <h2>{tr('Logga in med ditt Wolfyslayer-konto','Sign in with your Wolfyslayer account')}</h2>
@@ -103,22 +104,22 @@ export default function BetaPortal({adminOnly=false}:{adminOnly?:boolean}) {
        </section>:
        adminOnly?(!access.admin?<section className="wolf-beta-panel"><h2>{tr('Åtkomst nekad','Access denied')}</h2><p role="alert">{tr('Kontot saknar verifierad administratörsbehörighet.','This account has no verified administrator permission.')}</p></section>:
        <section className="wolf-beta-panel">
-         <h2>{tr('Betaportalen','Beta portal')}</h2>
-         {adminLoading?<p role="status">{tr('Hämtar uppgifter…','Loading records…')}</p>:settings?<><p>{tr('Nuvarande läge','Current mode')}: <strong>{settings.mode}</strong></p>
+         <h2 className="wolf-beta-heading"><ShieldCheck size={22}/>{tr('Betaportalen','Beta portal')}</h2>
+         {adminLoading?<p role="status">{tr('Hämtar uppgifter…','Loading records…')}</p>:settings?<><div className="wolf-beta-mode"><span>{tr('Nuvarande läge','Current mode')}</span><strong>{settings.mode==='beta'?tr('Betatestning','Beta testing'):settings.mode==='closed'?tr('Stängd','Closed'):tr('Release','Release')}</strong></div>
           <div className="wolf-beta-actions"><button disabled={busy||settings.mode==='closed'} onClick={()=>void setMode('closed')}>{tr('Stängd','Closed')}</button><button disabled={busy||settings.mode==='beta'} onClick={()=>void setMode('beta')}>{tr('Betatestning','Beta testing')}</button></div>
-          <p className="wolf-beta-note">{tr('Offentlig release är serverlåst tills separat säkerhetsgranskning är klar.','Public release remains server-locked until separate security review.')}</p>
-          <h3>{tr('Ansökningar','Applications')} ({applications.length})</h3>
+          <p className="wolf-beta-note wolf-beta-lock"><LockKeyhole size={18}/>{tr('Offentlig release är serverlåst tills separat säkerhetsgranskning är klar.','Public release remains server-locked until separate security review.')}</p>
+          <h3 className="wolf-beta-heading"><Users size={20}/>{tr('Ansökningar','Applications')} ({applications.length})</h3>
           {applications.length===0?<p>{tr('Inga ansökningar.','No applications.')}</p>:applications.map(a=><div className="wolf-beta-entry" key={a.user_id}><strong>{a.user_id}</strong><p>{statusLabels[a.status]}</p><div className="wolf-beta-actions">
             <button disabled={busy||a.status==='approved'} onClick={()=>void review(a.user_id,'approved')}>{tr('Godkänn','Approve')}</button>
             <button disabled={busy||a.status==='rejected'} onClick={()=>void review(a.user_id,'rejected')}>{tr('Neka','Decline')}</button>
             <button disabled={busy||a.status==='revoked'} onClick={()=>void review(a.user_id,'revoked')}>{tr('Återkalla','Revoke')}</button>
           </div></div>)}
-          <h3>{tr('APK-kandidater','APK candidates')} ({artifacts.length})</h3>
-          {artifacts.map(a=><p key={a.id}>{a.version} · #{a.version_code} · {a.status}{a.id===settings.active_artifact_id?tr(' · Aktiv',' · Active'):''}</p>)}
+          <h3 className="wolf-beta-heading"><Package size={20}/>{tr('APK-kandidater','APK candidates')} ({artifacts.length})</h3>
+          {artifacts.length===0?<p>{tr('Inga APK-kandidater.','No APK candidates.')}</p>:artifacts.map(a=><div className="wolf-beta-entry wolf-beta-artifact" key={a.id}><Package size={24}/><div><strong>{a.version} · #{a.version_code}</strong><p>{a.status}{a.id===settings.active_artifact_id?tr(' · Aktiv',' · Active'):''}</p></div></div>)}
          </>:<p role="status">{tr('Administrationsdata kan inte hämtas.','Administration data unavailable.')}</p>}
        </section>):
        <section className="wolf-beta-panel">
-         <h2>{tr('Din ansökan','Your application')}</h2>
+         <h2 className="wolf-beta-heading"><FlaskConical size={22}/>{tr('Din ansökan','Your application')}</h2>
          <p>{tr('Betaprogrammets läge','Programme mode')}: <strong>{access.mode==='beta'?tr('Öppet för ansökningar','Accepting applications'):access.mode==='release'?tr('Release (låst)','Release (locked)'):tr('Stängt','Closed')}</strong></p>
          {access.application?<p role="status">{tr('Status','Status')}: <strong>{statusLabels[access.application.status]}</strong></p>:
           access.mode==='beta'?<button className="wolf-beta-button" type="button" onClick={()=>void apply()} disabled={busy}>{busy?tr('Skickar…','Submitting…'):tr('Ansök om betatestning','Apply for beta testing')}</button>:
