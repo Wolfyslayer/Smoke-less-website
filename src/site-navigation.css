@@ -1,3 +1,4 @@
+@import './ui-geometry.css';
 /* Shared navigation for hub and Smoke Less; intentionally isolated from the app's CSS. */
 .wolf-nav{--wolf-accent:#ef9a46;--wolf-panel:#12181c;--wolf-muted:#a4b5b4;--wolf-line:#2d4140;position:sticky;z-index:90;top:0;background:color-mix(in srgb,#0a1715 94%,transparent);border-bottom:1px solid var(--wolf-line);color:#f1f8f5;backdrop-filter:blur(14px)}
 .wolf-nav-smoke{--wolf-accent:#35edac}
@@ -77,3 +78,12 @@
 
 /* Preserve rounded project artwork; hub uses its own flat identity. */
 .wolf-nav-smoke img.wolf-site-mark,.wolf-nav-vape img.wolf-site-mark{border-radius:12px}
+
+/* Compact shared navigation geometry; keep project color overrides. */
+.wolf-nav .wolf-icon-btn,.wolf-nav .wolf-account-nav{min-height:var(--ui-touch);border-radius:var(--ui-radius-control)}
+.wolf-nav .wolf-icon-btn{min-width:var(--ui-touch)}
+.wolf-nav-drawer .wolf-drawer-link{min-height:var(--ui-touch);border-radius:var(--ui-radius-control);font-weight:600}
+.wolf-nav-drawer .wolf-drawer-items{gap:4px;margin-top:var(--ui-space-3)}
+.wolf-nav-drawer .wolf-drawer-top{padding-bottom:var(--ui-space-3)}
+.wolf-nav-drawer .wolf-drawer-foot{padding-top:var(--ui-space-3)}
+@media(max-width:600px){.wolf-nav .wolf-nav-inner{gap:8px;padding-inline:12px}.wolf-nav .wolf-nav-start,.wolf-nav .wolf-nav-actions{gap:8px}.wolf-nav .wolf-site-brand{gap:8px}.wolf-nav .wolf-account-nav{min-width:var(--ui-touch)}}
