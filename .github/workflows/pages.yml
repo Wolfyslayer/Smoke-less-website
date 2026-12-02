@@ -25,6 +25,8 @@ jobs:
           deno-version: v2.x
       - run: deno check --node-modules-dir=none --no-lock supabase/functions/beta-feedback-screenshot/index.ts
       - run: deno test --node-modules-dir=none --no-lock supabase/functions/beta-feedback-screenshot/handler_test.ts
+      - run: deno check --node-modules-dir=none --no-lock supabase/functions/beta-admin-push/index.ts
+      - run: deno test --node-modules-dir=none --no-lock supabase/functions/beta-admin-push/delivery_test.ts
       # Build and validate the output before it can be uploaded to GitHub Pages.
       - run: npm run verify
         env:

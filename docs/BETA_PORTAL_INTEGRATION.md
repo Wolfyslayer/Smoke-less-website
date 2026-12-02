@@ -94,3 +94,7 @@ Använd en privat R2-bucket med namnet `smoke-less-feedback`. Håll offentlig bu
 5. Merga webbplats-PR:n efter verifiering. GitHub Pages bygger och publicerar från `main`.
 
 PNG, JPEG och WebP stöds upp till 5 MiB. Varje rapport har en skärmbild på `reports/<report-id>/screenshot`. En upprepad uppladdning bevarar den redan sparade bilden. APK-bucketen och releasekontrollerna används som tidigare.
+
+## Pushnotiser till adminappen
+
+Migration `202612010001_beta_admin_push.sql` kopplar pushenheter till befintliga administratörsroller och köar en leverans per registrerad enhet vid en ny betaansökan eller rapport. Edge Function `beta-admin-push` skickar via Expo och följer upp kvittenser. Den behöver `EXPO_ACCESS_TOKEN` samt `ADMIN_PUSH_WORKER_KEY` i Supabase. Schemalägg ett POST-anrop med bearern hämtad från Vault efter godkänd produktionsmigrering och driftsättning. Androids Expo- och FCM-konfiguration dokumenteras i adminrepots `docs/PUSH_SETUP.md`.
