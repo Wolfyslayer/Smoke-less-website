@@ -126,5 +126,12 @@ jobs:
             ' <<<"$current")"
             request --request PATCH --header 'Content-Type: application/json' --data-binary "$payload" >/dev/null
           fi
-          request | has_code
-          echo 'Verified the Magic Link template contains the one-time code'
+          for attempt in 1 2 3 4 5; do
+            if request | has_code; then
+              echo 'Verified the Magic Link template contains the one-time code'
+              exit 0
+            fi
+            sleep 3
+          done
+          echo '::error::Supabase did not return the code placeholder after the template update.'
+          exit 1
