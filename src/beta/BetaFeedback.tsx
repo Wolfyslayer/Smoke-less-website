@@ -1,3 +1,4 @@
+import { MessageSquare, ClipboardList } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSiteLocale } from '../SiteLocale'
 import {
@@ -99,7 +100,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
   }
 
   return <section className="wolf-beta-panel">
-    <h2>{tr('Felrapporter och feedback', 'Bug reports and feedback')}</h2>
+    <h2 className="wolf-beta-heading"><MessageSquare size={22}/>{tr('Felrapporter och feedback', 'Bug reports and feedback')}</h2>
     <form className="wolf-beta-report-form" onSubmit={event => void submit(event)}>
       <label>{tr('Typ', 'Type')}
         <select disabled={submitting} value={kind} onChange={event => {
@@ -143,7 +144,7 @@ export default function BetaFeedback({ userId }: { userId: string }) {
         }}>{tr('Fortsätt utan bild', 'Continue without screenshot')}</button>
       </div>
     </div>}
-    <h3>{tr('Mina rapporter', 'My reports')}</h3>
+    <h3 className="wolf-beta-heading"><ClipboardList size={20}/>{tr('Mina rapporter', 'My reports')}</h3>
     <button type="button" className="wolf-beta-button" disabled={loading} onClick={() => setRefresh(value => value + 1)}>
       {tr('Uppdatera rapporter', 'Refresh reports')}
     </button>

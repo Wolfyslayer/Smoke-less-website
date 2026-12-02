@@ -207,7 +207,7 @@ export default function App() {
     <div className="app-shell" data-theme={theme}>
       <a href="#main" className="skip-link">{lang === "sv" ? "Hoppa till innehållet" : "Skip to content"}</a>
       <Navigation page={page} navigate={navigate} lang={lang} changeLang={changeLang} theme={theme} changeTheme={changeTheme} user={user} checkingAuth={checkingAuth}/>
-      <main id="main" className="main-content" tabIndex={-1}>
+      <main id="main" className={"main-content vape-page-"+page} tabIndex={-1}>
         {cloudError&&<div className="cloud-feedback error" role="alert">{cloudError}{user&&<button type="button" onClick={()=>void reloadCloud()}>{lang==="sv"?"Försök igen":"Retry"}</button>}</div>}
         {checkingAuth&&<div className="cloud-feedback" role="status">{lang==="sv"?"Kontrollerar konto…":"Checking account…"}</div>}
         {user&&!cloudReady&&!cloudError&&<div className="cloud-feedback" role="status">{lang==="sv"?"Hämtar privata recept från Supabase…":"Loading private recipes from Supabase…"}</div>}
