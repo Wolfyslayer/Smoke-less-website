@@ -40,4 +40,6 @@ SQL
   cat supabase/tests/beta_feedback.sql
   cat supabase/tests/beta_admin_push.sql
   cat supabase/tests/beta_release_admin_controls.sql
+  cat supabase/migrations/202612020002_beta_admin_inbox_audit.sql
+  cat supabase/tests/beta_admin_inbox_audit.sql
 } | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 -q
